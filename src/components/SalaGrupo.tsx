@@ -187,8 +187,8 @@ function Votacao({
           <Convidar destaque />
         </div>
       )}
-      {/* O convite ocupa parte da tela: a carta desconta essa altura no celular. */}
-      <div className={sozinho ? "max-sm:[--fora:22.5rem]" : ""}>
+      {/* O convite ocupa parte da tela: a carta desconta essa altura no celular, com folga para o texto quebrar em três linhas. */}
+      <div className={sozinho ? "max-sm:[--fora:23.75rem]" : ""}>
       <Baralho
         cartas={restantes}
         nomes={NOMES}
