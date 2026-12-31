@@ -99,7 +99,7 @@ async function novaPessoa(browser: Browser, url: string, nome: string) {
   return page;
 }
 
-test("duas pessoas entram no grupo e dão match", async ({ page, browser }) => {
+test("duas pessoas entram no grupo e dão match", async ({ page, browser, isMobile }) => {
   await page.goto("/grupo");
   await page.getByLabel("Como o grupo te chama?").fill("Ana");
   await page.getByRole("button", { name: "Criar grupo" }).click();
@@ -126,6 +126,11 @@ test("duas pessoas entram no grupo e dão match", async ({ page, browser }) => {
     const match = tela.getByRole("dialog", { name: "Deu match!" });
     await expect(match).toContainText(`${quem} querem ver ${segunda}`);
     await expect(match.getByRole("link", { name: "Ver onde assistir" })).toBeVisible();
+    if (isMobile && tela === page) {
+      const poster = (await match.locator("img").first().boundingBox())!;
+      const titulo = (await match.getByRole("heading").boundingBox())!;
+      expect(poster.y + poster.height).toBeLessThanOrEqual(titulo.y);
+    }
     await match.getByRole("button", { name: "Continuar escolhendo" }).click();
     await expect(tela.getByRole("region", { name: "Deu match" })).toContainText(segunda);
   }

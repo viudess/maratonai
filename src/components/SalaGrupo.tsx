@@ -288,8 +288,11 @@ function Match({ carta, grupo, fechar }: { carta: Carta; grupo: Grupo; fechar: (
       aria-labelledby="match"
       className="m-auto w-[min(34rem,100%-2rem)] rounded-3xl bg-verde p-5 text-[#04150c] backdrop:bg-fundo/85 sm:p-7"
     >
-      <div className="grid grid-cols-[6.5rem_1fr] gap-5 sm:grid-cols-[10rem_1fr]">
-        <Poster titulo={carta} sizes="10rem" prioridade />
+      {/* No celular, o pôster vai em cima e encolhe em telas baixas, para os botões caberem. */}
+      <div className="grid gap-5 max-sm:text-center sm:grid-cols-[10rem_1fr]">
+        <div className="max-sm:mx-auto max-sm:w-[clamp(5rem,(100dvh-31rem)/1.5,12rem)]">
+          <Poster titulo={carta} sizes="12rem" prioridade />
+        </div>
         <div>
           <h2 id="match" className="titulo text-4xl sm:text-5xl">
             Deu match!
@@ -297,16 +300,16 @@ function Match({ carta, grupo, fechar }: { carta: Carta; grupo: Grupo; fechar: (
           <p className="mt-2 text-lg font-semibold">
             {juntarNomes(grupo.pessoas.filter((p) => p.votos > 0))} querem ver {carta.nome}
           </p>
-          <ul className="mt-4 space-y-2" aria-label="Onde assistir">
+          <ul className="mt-4 flex flex-col gap-2 max-sm:items-center" aria-label="Onde assistir">
             {carta.onde.slice(0, 3).map((p) => (
-              <li key={p.chave} className="flex items-center gap-2 font-semibold">
+              <li key={p.chave} className="flex items-center gap-2 text-left font-semibold">
                 <LogoPlataforma plataforma={p} className="size-8" /> {p.nome}
               </li>
             ))}
           </ul>
         </div>
       </div>
-      <form method="dialog" className="mt-6 flex flex-wrap gap-3">
+      <form method="dialog" className="mt-6 flex flex-wrap gap-3 max-sm:flex-col">
         <Link href={caminhoDe(carta)} className="botao bg-fundo text-texto hover:bg-painel-2">
           Ver onde assistir
         </Link>
