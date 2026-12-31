@@ -21,8 +21,8 @@ export const HUMORES = {
   },
   pensar: {
     nome: "Quero aprender algo",
-    motivo: "Bom para aprender algo novo",
-    generos: ["documentario", "historia"],
+    motivo: "Documentário para aprender algo novo",
+    generos: ["documentario"],
   },
 } as const satisfies Record<
   string,
@@ -83,10 +83,15 @@ export const notaPonderada = ({ nota, votos }: Pick<Titulo, "nota" | "votos">) =
   (nota * votos + NOTA_MEDIA * VOTOS_DE_CONFIANCA) / (votos + VOTOS_DE_CONFIANCA);
 
 export function pontuar(titulo: Titulo, r: Respostas): number {
-  const conta = (ids: number[]) => titulo.generoIds.filter((id) => ids.includes(id)).length;
+  const conta = (ids: readonly number[]) => titulo.generoIds.filter((id) => ids.includes(id)).length;
   const humor = Math.min(conta(uniao(HUMORES[r.humor].generos, titulo.tipo)), 2);
   const companhia = Math.min(conta(uniao(COMPANHIAS[r.companhia].generos, titulo.tipo)), 1);
-  return notaPonderada(titulo) + humor * 0.8 + companhia * 0.6;
+  // Animes têm notas muito altas no TMDB e tomariam quase todas as sugestões de drama e suspense.
+  const desviaDoPedido =
+    ["emocionar", "tensao"].includes(r.humor) &&
+    r.companhia !== "criancas" &&
+    conta(idsDoGenero("animacao", titulo.tipo)) > 0;
+  return notaPonderada(titulo) + humor * 0.8 + companhia * 0.6 - (desviaDoPedido ? 1 : 0);
 }
 
 const LIVRES_PARA_CRIANCAS = new Set(["L", "AL", "10", "A10"]);

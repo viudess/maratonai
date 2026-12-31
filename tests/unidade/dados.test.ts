@@ -69,6 +69,14 @@ describe("mapeamento do TMDB", () => {
     expect(t.classificacao).toBe("14");
   });
 
+  it("traduz os gêneros que vêm em inglês", () => {
+    const genres = [{ id: 10765, name: "Sci-Fi & Fantasy" }, { id: 18, name: "Drama" }];
+    expect(mapearDetalhe({ id: 1, genres }, "serie").generos).toEqual([
+      "Ficção científica e fantasia",
+      "Drama",
+    ]);
+  });
+
   it("descarta pessoas dos resultados mistos", () => {
     const r = mapearMisto([
       { id: 1, media_type: "person" },

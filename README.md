@@ -4,8 +4,6 @@ Ajuda quem não sabe o que assistir e mostra em qual streaming está, com os cat
 
 ![Página inicial do Maratonaí, com a pergunta "O que você quer sentir hoje?"](docs/inicio.png)
 
-<sub>A imagem usa os títulos fictícios dos testes.</sub>
-
 ## O problema
 
 Quem assina vários streamings perde tempo em duas etapas: decidir o que ver e descobrir onde está. E paga por serviços sem saber se eles têm o que quer assistir. O Maratonaí trata as três coisas:

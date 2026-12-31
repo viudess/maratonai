@@ -10,6 +10,17 @@ import type { TmdbDetalhe, TmdbOndeVer, TmdbResumo } from "./types";
 
 export const PAIS = "BR";
 
+/** Gêneros de séries que o TMDB devolve em inglês mesmo na resposta em português. */
+const TRADUCOES: Record<string, string> = {
+  "Action & Adventure": "Ação e aventura",
+  Kids: "Infantil",
+  News: "Notícias",
+  "Sci-Fi & Fantasy": "Ficção científica e fantasia",
+  Soap: "Novela",
+  Talk: "Entrevistas",
+  "War & Politics": "Guerra e política",
+};
+
 const anoDe = (data?: string | null) => {
   const ano = Number(data?.slice(0, 4));
   return ano > 0 ? ano : null;
@@ -86,7 +97,7 @@ export function mapearDetalhe(bruto: TmdbDetalhe, tipo: TipoMidia): TituloDetalh
       (tipo === "filme"
         ? bruto.runtime
         : (bruto.episode_run_time?.[0] ?? bruto.last_episode_to_air?.runtime)) || null,
-    generos: generos.map((g) => g.name),
+    generos: generos.map((g) => TRADUCOES[g.name] ?? g.name),
     classificacao: classificacaoBR(bruto),
     trailer: escolherTrailer(bruto.videos),
     autoria:

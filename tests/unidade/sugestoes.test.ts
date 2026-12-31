@@ -45,6 +45,17 @@ describe("pontuação", () => {
   });
 });
 
+describe("animação", () => {
+  it("perde para um drama parecido, mas não quando há crianças", () => {
+    const drama = titulo({ generoIds: [18] });
+    const anime = titulo({ generoIds: [18, 16], nota: 8.4 });
+    const r = { ...respostas, humor: "emocionar" } as const;
+    expect(pontuar(anime, r)).toBeLessThan(pontuar(drama, r));
+    const comCriancas = { ...r, companhia: "criancas" } as const;
+    expect(pontuar(anime, comCriancas)).toBeGreaterThan(pontuar(drama, comCriancas));
+  });
+});
+
 describe("criterios", () => {
   it("com crianças, busca por gênero infantil e limita a classificação", () => {
     expect(criterios({ ...respostas, companhia: "criancas", humor: "tensao" }, "filme")).toEqual({
