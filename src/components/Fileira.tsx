@@ -120,7 +120,7 @@ function Seta({
       // Continua focável no fim da lista, para o teclado não perder o lugar.
       aria-disabled={!ativa}
       onClick={() => ativa && aoClicar()}
-      className={`fileira-seta ${lado === "esquerda" ? "-left-3 lg:-left-6" : "-right-3 lg:-right-6"}`}
+      className={`fileira-seta ${lado === "esquerda" ? "-left-3 xl:-left-6" : "-right-3 xl:-right-6"}`}
     >
       <Icone aria-hidden="true" />
     </button>

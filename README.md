@@ -2,7 +2,7 @@
 
 Ajuda quem não sabe o que assistir e mostra em qual streaming está, com os catálogos do Brasil.
 
-![Página inicial do Maratonaí, com a pergunta "O que você quer sentir hoje?"](docs/inicio.png)
+![Página inicial do Maratonaí, com o carrossel de pastas aberto em um filme](docs/inicio.png)
 
 ## O problema
 
