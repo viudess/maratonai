@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { FaChevronLeft, FaChevronRight, FaPause, FaPlay, FaStar } from "react-icons/fa6";
+import type { CorPasta } from "@/lib/domain/cor";
 import { nota } from "@/lib/domain/formato";
 import { caminhoDe, type Plataforma, type Titulo } from "@/lib/domain/types";
 import { Imagem } from "./Imagem";
@@ -20,27 +21,17 @@ import { RampaAba } from "./Pasta";
 export interface Destaque {
   titulo: Pick<Titulo, "tipo" | "id" | "nome" | "ano" | "fundo" | "sinopse" | "nota">;
   onde: Plataforma[];
+  /** Cor predominante da imagem, ou null se não deu para descobrir. */
+  cor: CorPasta | null;
 }
 
-const ESCURO = "#04150c";
-/** Fundo e texto de cada pasta. A primeira é a do quiz; as cores se repetem se faltarem. */
-const CORES: [fundo: string, texto: string][] = [
-  ["#6100ff", "#ffffff"],
-  ["#00ba61", ESCURO],
-  ["#b794ff", ESCURO],
-  ["#3f0d94", "#ffffff"],
-  ["#8fe3b8", ESCURO],
-  ["#7a29ff", "#ffffff"],
-];
+const ROXO: CorPasta = { fundo: "#6100ff", texto: "#ffffff" };
+const VERDE: CorPasta = { fundo: "#00ba61", texto: "#04150c" };
 
 const INTERVALO = 7000;
-const QUEDA = 700;
 
-const corDe = (i: number) =>
-  ({
-    "--pasta": CORES[i % CORES.length][0],
-    "--letra": CORES[i % CORES.length][1],
-  }) as CSSProperties;
+const estiloDe = ({ fundo, texto }: CorPasta) =>
+  ({ "--pasta": fundo, "--letra": texto }) as CSSProperties;
 
 const SEM_MOVIMENTO = "(prefers-reduced-motion: reduce)";
 const useMovimento = () =>
@@ -54,21 +45,14 @@ const useMovimento = () =>
     () => false,
   );
 
-/** A capa que cai guarda onde estava sua aba, para cair inteira. */
-interface Queda {
-  indice: number;
-  esquerda: number;
-  largura: number;
-}
-
 /**
- * Carrossel em forma de gaveta de arquivo: cada filme é uma pasta com aba.
- * Ao trocar, a pasta da frente tomba para o visitante e revela a escolhida.
+ * Carrossel em forma de gaveta de arquivo: cada filme é uma pasta com aba,
+ * na cor da própria imagem. A primeira pasta é o convite para o quiz.
  */
 export function Fichario({ convite, destaques }: { convite: ReactNode; destaques: Destaque[] }) {
   const total = destaques.length + 1;
   const [ativa, setAtiva] = useState(0);
-  const [queda, setQueda] = useState<Queda | null>(null);
+  const [todasAsImagens, setTodasAsImagens] = useState(false);
   const [tocando, setTocando] = useState(true);
   const [emUso, setEmUso] = useState(false);
   const movimento = useMovimento();
@@ -76,15 +60,7 @@ export function Fichario({ convite, destaques }: { convite: ReactNode; destaques
   const toque = useRef<{ x: number; y: number } | null>(null);
   const girando = movimento && tocando && !emUso && total > 1;
 
-  function abrir(indice: number) {
-    if (indice === ativa) return;
-    const aba = abas.current[ativa];
-    if (movimento && aba) {
-      setQueda({ indice: ativa, esquerda: aba.offsetLeft, largura: aba.offsetWidth });
-    }
-    setAtiva(indice);
-  }
-  const passar = (direcao: 1 | -1) => abrir((ativa + direcao + total) % total);
+  const passar = (direcao: 1 | -1) => setAtiva((ativa + direcao + total) % total);
 
   /** Quem escolhe uma pasta quer ler: a troca automática para de vez. */
   function escolher(acao: () => void) {
@@ -98,11 +74,11 @@ export function Fichario({ convite, destaques }: { convite: ReactNode; destaques
     return () => clearTimeout(espera);
   });
 
-  useEffect(() => {
-    if (!queda) return;
-    const fim = setTimeout(() => setQueda(null), QUEDA);
-    return () => clearTimeout(fim);
-  }, [queda]);
+  /** Ao primeiro sinal de uso, adianta as imagens: a pasta escolhida já aparece completa. */
+  const usar = () => {
+    setEmUso(true);
+    setTodasAsImagens(true);
+  };
 
   function aoTeclar(e: KeyboardEvent) {
     const destino = {
@@ -113,21 +89,20 @@ export function Fichario({ convite, destaques }: { convite: ReactNode; destaques
     }[e.key];
     if (destino === undefined) return;
     e.preventDefault();
-    escolher(() => abrir(destino));
+    escolher(() => setAtiva(destino));
     abas.current[destino]?.focus();
   }
 
+  const cores = [ROXO, ...destaques.map((d) => d.cor ?? VERDE)];
   const nomes = ["Me ajuda a escolher", ...destaques.map((d) => d.titulo.nome)];
-  const conteudo = (i: number, visivel: boolean) =>
-    i === 0 ? convite : <Ficha destaque={destaques[i - 1]} comImagem={visivel} />;
 
   return (
     <section
       aria-roledescription="carrossel"
       aria-label="Destaques"
-      onPointerEnter={(e) => e.pointerType === "mouse" && setEmUso(true)}
+      onPointerEnter={(e) => e.pointerType === "mouse" && usar()}
       onPointerLeave={() => setEmUso(false)}
-      onFocus={(e) => e.target.matches(":focus-visible") && setEmUso(true)}
+      onFocus={(e) => e.target.matches(":focus-visible") && usar()}
       onBlur={() => setEmUso(false)}
     >
       <div>
@@ -145,9 +120,9 @@ export function Fichario({ convite, destaques }: { convite: ReactNode; destaques
               aria-selected={i === ativa}
               aria-controls={`pasta-${i}`}
               tabIndex={i === ativa ? 0 : -1}
-              onClick={() => escolher(() => abrir(i))}
+              onClick={() => escolher(() => setAtiva(i))}
               className="fichario-aba"
-              style={{ ...corDe(i), zIndex: i === ativa ? total : total - i - 1 }}
+              style={{ ...estiloDe(cores[i]), zIndex: i === ativa ? total : total - i - 1 }}
             >
               <span className="fichario-rotulo">{nome}</span>
               <RampaAba className="fichario-rampa" />
@@ -157,13 +132,15 @@ export function Fichario({ convite, destaques }: { convite: ReactNode; destaques
 
         <div
           className="fichario-gaveta"
-          // As cores das próximas pastas aparecem atrás, como no logotipo.
+          // A cor da próxima pasta aparece atrás, como no logotipo.
           style={
             {
-              "--atras": CORES[(total > 1 ? (ativa + 1) % total : 1) % CORES.length][0],
+              "--atras": (cores[(ativa + 1) % total] === ROXO ? VERDE : cores[(ativa + 1) % total])
+                .fundo,
             } as CSSProperties
           }
           onTouchStart={(e) => {
+            setTodasAsImagens(true);
             toque.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
           }}
           onTouchEnd={(e) => {
@@ -185,37 +162,18 @@ export function Fichario({ convite, destaques }: { convite: ReactNode; destaques
               inert={i !== ativa}
               data-ativa={i === ativa}
               className="fichario-pasta"
-              style={corDe(i)}
+              style={estiloDe(cores[i])}
             >
-              {/* Carrega só a imagem da pasta aberta e a da próxima. */}
-              {conteudo(i, i === ativa || i === (ativa + 1) % total || i === queda?.indice)}
+              {i === 0 ? (
+                convite
+              ) : (
+                <Ficha
+                  destaque={destaques[i - 1]}
+                  comImagem={todasAsImagens || i === ativa || i === (ativa + 1) % total}
+                />
+              )}
             </div>
           ))}
-          {queda && (
-            <div
-              key={queda.indice}
-              className="fichario-queda"
-              aria-hidden="true"
-              inert
-              style={corDe(queda.indice)}
-            >
-              <div
-                className="fichario-aba"
-                style={{
-                  position: "absolute",
-                  bottom: "calc(100% - 1px)",
-                  left: queda.esquerda,
-                  width: queda.largura,
-                }}
-              >
-                <span className="fichario-rotulo">{nomes[queda.indice]}</span>
-                <RampaAba className="fichario-rampa" />
-              </div>
-              <div className="fichario-pasta" data-ativa="true">
-                {conteudo(queda.indice, true)}
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
@@ -304,7 +262,7 @@ function Ficha({
             ))}
           </ul>
         )}
-        <Link href={caminhoDe(t)} className="botao mt-6 bg-fundo text-texto hover:bg-painel-2">
+        <Link href={caminhoDe(t)} className="botao ficha-botao mt-6">
           {onde.length > 0 ? "Ver onde assistir" : "Ver detalhes"}
           <span className="sr-only"> {t.nome}</span>
         </Link>

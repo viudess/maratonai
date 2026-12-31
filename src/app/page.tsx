@@ -7,6 +7,7 @@ import { Catalogo } from "@/components/Catalogo";
 import { Fichario, type Destaque } from "@/components/Fichario";
 import { Fileira } from "@/components/Fileira";
 import { NosMeusStreamings } from "@/components/NosMeusStreamings";
+import { corDaImagem } from "@/lib/cor-da-imagem";
 import { incluidas } from "@/lib/domain/plataformas";
 import { HUMORES } from "@/lib/domain/sugestoes";
 import { chaveConfigurada } from "@/lib/tmdb/cliente";
@@ -16,26 +17,23 @@ const MAX_DESTAQUES = 5;
 
 export default function Inicio() {
   return (
-    // A pasta que tomba fica maior que a tela por um instante: o corte evita a rolagem lateral.
-    <div className="overflow-x-clip">
-      <div className="miolo space-y-16 pt-8 sm:pt-12">
-        <Suspense fallback={<Fichario convite={<Convite />} destaques={[]} />}>
-          <Destaques />
-        </Suspense>
+    <div className="miolo space-y-16 pt-8 sm:pt-12">
+      <Suspense fallback={<Fichario convite={<Convite />} destaques={[]} />}>
+        <Destaques />
+      </Suspense>
 
-        <NosMeusStreamings />
+      <NosMeusStreamings />
 
-        <Suspense
-          fallback={
-            <div className="space-y-16">
-              <FileiraCarregando />
-              <FileiraCarregando />
-            </div>
-          }
-        >
-          <Catalogo conteudo={() => <Fileiras />} />
-        </Suspense>
-      </div>
+      <Suspense
+        fallback={
+          <div className="space-y-16">
+            <FileiraCarregando />
+            <FileiraCarregando />
+          </div>
+        }
+      >
+        <Catalogo conteudo={() => <Fileiras />} />
+      </Suspense>
     </div>
   );
 }
@@ -100,10 +98,16 @@ async function buscarDestaques(): Promise<Destaque[]> {
       };
     }),
   );
-  return [
+  const escolhidos = [
     ...comOnde.filter((d) => d.onde.length > 0),
     ...comOnde.filter((d) => d.onde.length === 0),
   ].slice(0, MAX_DESTAQUES);
+  return Promise.all(
+    escolhidos.map(async (d) => ({
+      ...d,
+      cor: d.titulo.fundo ? await corDaImagem(d.titulo.fundo).catch(() => null) : null,
+    })),
+  );
 }
 
 async function Fileiras() {

@@ -42,8 +42,9 @@ type Props = {
 
 export function Cartao({ titulo, prioridade, compacto }: Props) {
   return (
-    <Link href={caminhoDe(titulo)} className="group block rounded-2xl">
-      <div className="rounded-2xl ring-verde transition-shadow ring-inset group-hover:ring-4">
+    <Link href={caminhoDe(titulo)} className="group block rounded-2xl focus-visible:outline-none">
+      {/* A borda fica por cima do pôster: por fora, a rolagem das listas a cortaria. */}
+      <div className="relative after:absolute after:inset-0 after:rounded-2xl after:ring-verde after:transition-shadow after:ring-inset group-hover:after:ring-4 group-focus-visible:after:ring-4">
         <Poster titulo={titulo} sizes="(min-width: 64rem) 12rem, 40vw" prioridade={prioridade} />
       </div>
       <h3 className="mt-2.5 line-clamp-2 font-semibold leading-snug">{titulo.nome}</h3>

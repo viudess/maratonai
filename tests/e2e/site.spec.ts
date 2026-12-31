@@ -166,3 +166,18 @@ test("listas horizontais avançam por página, sem repetir nem pular", async ({ 
   await fileira.getByRole("button", { name: /^Voltar/ }).click();
   await expect.poll(naTela).toEqual([0, 1, 2, 3, 4, 5]);
 });
+
+test("o filme apontado ganha uma borda por cima do pôster", async ({ page, isMobile }) => {
+  test.skip(isMobile, "no toque não há ponteiro");
+  await page.goto("/");
+  const cartao = page.getByRole("region", { name: "Em alta nesta semana" }).getByRole("link").nth(1);
+  const borda = () =>
+    cartao
+      .locator("div")
+      .first()
+      .evaluate((el) => getComputedStyle(el, "::after").boxShadow.includes("0px 0px 0px 4px inset"));
+  await cartao.scrollIntoViewIfNeeded();
+  expect(await borda()).toBe(false);
+  await cartao.hover();
+  await expect.poll(borda).toBe(true);
+});

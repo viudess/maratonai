@@ -202,12 +202,11 @@
     background: var(--pasta);
     color: var(--letra);
     font-weight: 700;
-    transition:
-      height 0.2s,
-      flex-basis 0.35s;
+    transition: height 0.15s;
+    /* Separa abas vizinhas quando os filmes têm cores parecidas. */
+    filter: drop-shadow(2px 0 0 rgb(11 9 18 / 0.45));
   }
-  .fichario-aba[aria-selected="true"],
-  .fichario-queda .fichario-aba {
+  .fichario-aba[aria-selected="true"] {
     flex: 0 1 12rem;
     height: 2.75rem;
   }
@@ -223,6 +222,8 @@
     visibility: hidden;
   }
   .fichario-rampa {
+    /* A ponta cobre a aba vizinha: o toque nela precisa chegar à vizinha. */
+    pointer-events: none;
     position: absolute;
     left: calc(100% - 1px);
     top: 0;
@@ -231,7 +232,6 @@
     color: var(--pasta);
   }
   .fichario-gaveta {
-    perspective: 90rem;
     position: relative;
     z-index: 1;
     display: grid;
@@ -244,7 +244,7 @@
     inset: 0 0 0 2.5rem;
     border-radius: 1.5rem;
     background: var(--atras);
-    transition: background-color 0.4s;
+    filter: brightness(0.8);
   }
   .fichario-pasta {
     position: relative;
@@ -259,16 +259,13 @@
   .fichario-pasta[data-ativa="false"] {
     visibility: hidden;
   }
-  .fichario-queda {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    grid-area: 1 / 1;
-    pointer-events: none;
-    transform-origin: 50% 100%;
-    animation: tombar 0.7s cubic-bezier(0.5, 0, 0.85, 0.5) both;
+  .ficha-botao {
+    background: var(--letra);
+    color: var(--pasta);
+    &:hover {
+      text-decoration: underline;
+    }
   }
-
   .ficha {
     display: grid;
     height: 100%;
@@ -321,15 +318,5 @@
       width: 46%;
       padding: 2.5rem 0 2.5rem 2rem;
     }
-  }
-}
-
-@keyframes tombar {
-  80% {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    transform: rotateX(-88deg);
   }
 }
