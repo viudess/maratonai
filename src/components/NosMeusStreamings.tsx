@@ -4,7 +4,8 @@ import Link from "next/link";
 import type { Titulo } from "@/lib/domain/types";
 import { useApi } from "@/lib/store/usar-api";
 import { useEstado } from "@/lib/store/usar-estado";
-import { Fileira, FileiraCarregando } from "./Cartao";
+import { FileiraCarregando } from "./Cartao";
+import { Fileira } from "./Fileira";
 
 export const paramPlataformas = (chaves: readonly string[]) =>
   encodeURIComponent([...chaves].sort().join(","));

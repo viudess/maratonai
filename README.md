@@ -78,4 +78,4 @@ Cada envio à branch `main` publica uma versão nova. Se mudar uma variável dep
 
 Este produto usa a API do [TMDB](https://www.themoviedb.org), mas não é endossado nem certificado pelo TMDB. Os dados de onde assistir são da [JustWatch](https://www.justwatch.com/br). O uso gratuito da API do TMDB vale para projetos não comerciais.
 
-É a evolução do [cinema-app](https://github.com/viudess/cinema-app), de onde vieram o roxo, o verde e a pasta do logotipo.
+É a evolução do [cinema-app](https://github.com/viudess/cinema-app), de onde vieram o roxo, o verde e o formato de pasta.

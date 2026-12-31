@@ -111,3 +111,58 @@ test("nenhuma página rola para o lado e a chave não vai para o navegador", asy
     expect(sobra, caminho).toBeLessThanOrEqual(0);
   }
 });
+
+test("carrossel de pastas: abas, teclado e pasta escondida fora do alcance", async ({ page }) => {
+  await page.goto("/");
+  const abas = page.getByRole("tab");
+  await expect(abas).toHaveCount(6);
+  await expect(page.getByRole("heading", { name: "O que você quer sentir hoje?" })).toBeVisible();
+
+  const segunda = (await abas.nth(1).getAttribute("aria-label")) ?? "";
+  await abas.nth(1).click();
+  await expect(page.getByRole("tabpanel", { name: segunda })).toBeVisible();
+  await expect(page.getByRole("tabpanel")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Retomar a troca automática" })).toBeVisible();
+
+  await abas.nth(1).press("ArrowLeft");
+  await expect(abas.nth(0)).toBeFocused();
+  await page.getByRole("button", { name: "Pasta anterior" }).click();
+  await expect(abas.nth(5)).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("link", { name: /^Ver (onde assistir|detalhes)/ }).click();
+  await expect(page).toHaveURL(/\/filme\/\d+/);
+});
+
+test("a troca automática anda sozinha e respeita quem pede menos movimento", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  const abas = page.getByRole("tab");
+  await expect(abas).toHaveCount(6);
+  await expect(page.getByRole("button", { name: "Pausar a troca automática" })).toBeVisible();
+  await page.clock.runFor(7500);
+  await expect(abas.nth(1)).toHaveAttribute("aria-selected", "true");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.getByRole("button", { name: /troca automática/ })).toHaveCount(0);
+  await page.clock.runFor(20000);
+  await expect(abas.nth(1)).toHaveAttribute("aria-selected", "true");
+});
+
+test("listas horizontais avançam por página, sem repetir nem pular", async ({ page, isMobile }) => {
+  test.skip(isMobile, "no toque não há setas");
+  await page.goto("/");
+  const fileira = page.getByRole("region", { name: "Em alta nesta semana" });
+  const naTela = () =>
+    fileira.getByRole("listitem").evaluateAll((itens) => {
+      const area = itens[0].parentElement!.getBoundingClientRect();
+      return itens.flatMap((el, i) => {
+        const r = el.getBoundingClientRect();
+        return r.left >= area.left - 2 && r.right <= area.right + 2 ? [i] : [];
+      });
+    });
+  await expect(fileira.getByRole("img", { name: "Página 1 de 4" })).toBeVisible();
+  expect(await naTela()).toEqual([0, 1, 2, 3, 4, 5]);
+  await fileira.getByRole("button", { name: /^Avançar/ }).click();
+  await expect.poll(naTela).toEqual([6, 7, 8, 9, 10, 11]);
+  await fileira.getByRole("button", { name: /^Voltar/ }).click();
+  await expect.poll(naTela).toEqual([0, 1, 2, 3, 4, 5]);
+});

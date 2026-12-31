@@ -1,69 +1,121 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { FaArrowRight } from "react-icons/fa6";
-import { FileiraCarregando, Fileira } from "@/components/Cartao";
+import { FileiraCarregando } from "@/components/Cartao";
 import { Catalogo } from "@/components/Catalogo";
+import { Fichario, type Destaque } from "@/components/Fichario";
+import { Fileira } from "@/components/Fileira";
 import { NosMeusStreamings } from "@/components/NosMeusStreamings";
-import { Pasta } from "@/components/Pasta";
+import { incluidas } from "@/lib/domain/plataformas";
 import { HUMORES } from "@/lib/domain/sugestoes";
-import { descobrir, emAlta } from "@/lib/tmdb/catalogo";
+import { chaveConfigurada } from "@/lib/tmdb/cliente";
+import { descobrir, emAlta, ondeVer } from "@/lib/tmdb/catalogo";
+
+const MAX_DESTAQUES = 5;
 
 export default function Inicio() {
   return (
-    <div className="miolo space-y-16 pt-8 sm:pt-12">
-      {/* A pasta verde atrás da roxa, como no logotipo. */}
-      <div className="relative">
-        <div className="absolute inset-0 left-10 top-4 rounded-3xl bg-verde" aria-hidden="true" />
-        <div className="relative pr-3 sm:pr-5">
-          <Pasta aba="Me ajuda a escolher" cor="roxo" className="relative overflow-hidden sm:py-12">
-            <svg viewBox="0 0 100 116" className="absolute -bottom-10 right-10 hidden h-[88%] text-[#4c00c9] lg:block" aria-hidden="true">
-              <path fill="currentColor" d="M0 14v88c0 11 12 17 21 11l70-44c8-5 8-17 0-22L21 3C12-3 0 3 0 14Z" />
-            </svg>
-            <div className="relative">
-            <h1 className="titulo max-w-3xl text-5xl sm:text-7xl lg:text-8xl">
-              O que você quer sentir hoje?
-            </h1>
-            <p className="mt-5 max-w-xl text-lg">
-              Escolha um humor e responda mais três perguntas. A gente mostra três opções e em qual
-              streaming cada uma está.
-            </p>
-            <ul className="mt-8 flex flex-wrap gap-3">
-              {Object.entries(HUMORES).map(([chave, { nome }]) => (
-                <li key={chave}>
-                  <Link
-                    href={`/escolher?humor=${chave}`}
-                    className="botao bg-white text-[#2b0072] hover:bg-verde hover:text-[#04150c]"
-                  >
-                    {nome}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+    // A pasta que tomba fica maior que a tela por um instante: o corte evita a rolagem lateral.
+    <div className="overflow-x-clip">
+      <div className="miolo space-y-16 pt-8 sm:pt-12">
+        <Suspense fallback={<Fichario convite={<Convite />} destaques={[]} />}>
+          <Destaques />
+        </Suspense>
+
+        <NosMeusStreamings />
+
+        <Suspense
+          fallback={
+            <div className="space-y-16">
+              <FileiraCarregando />
+              <FileiraCarregando />
             </div>
-          </Pasta>
-        </div>
+          }
+        >
+          <Catalogo conteudo={() => <Fileiras />} />
+        </Suspense>
       </div>
-
-      <NosMeusStreamings />
-
-      <Suspense
-        fallback={
-          <div className="space-y-16">
-            <FileiraCarregando />
-            <FileiraCarregando />
-          </div>
-        }
-      >
-        <Catalogo conteudo={() => <Fileiras />} />
-      </Suspense>
     </div>
   );
+}
+
+const Convite = () => (
+  <div className="relative flex h-full items-center p-5 sm:p-8">
+    <svg
+      viewBox="0 0 100 116"
+      className="absolute -bottom-10 right-10 hidden h-[88%] text-[#4c00c9] lg:block"
+      aria-hidden="true"
+    >
+      <path
+        fill="currentColor"
+        d="M0 14v88c0 11 12 17 21 11l70-44c8-5 8-17 0-22L21 3C12-3 0 3 0 14Z"
+      />
+    </svg>
+    <div className="relative">
+      <h1 className="titulo max-w-3xl text-5xl sm:text-7xl lg:text-8xl">
+        O que você quer sentir hoje?
+      </h1>
+      <p className="mt-5 max-w-xl text-lg">
+        Escolha um humor e responda mais três perguntas. A gente mostra três opções e em qual
+        streaming cada uma está.
+      </p>
+      <ul className="mt-8 flex flex-wrap gap-3">
+        {Object.entries(HUMORES).map(([chave, { nome }]) => (
+          <li key={chave}>
+            <Link
+              href={`/escolher?humor=${chave}`}
+              className="botao bg-white text-[#2b0072] hover:bg-verde hover:text-[#04150c]"
+            >
+              {nome}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+);
+
+async function Destaques() {
+  await connection();
+  // O convite não depende do catálogo: se ele falhar, o banner continua inteiro.
+  const destaques = chaveConfigurada() ? await buscarDestaques().catch(registrar) : [];
+  return <Fichario convite={<Convite />} destaques={destaques} />;
+}
+
+function registrar(erro: unknown): Destaque[] {
+  console.error(erro);
+  return [];
+}
+
+/** Filmes em alta com imagem, começando pelos que já estão em algum streaming. */
+async function buscarDestaques(): Promise<Destaque[]> {
+  const candidatos = (await emAlta()).filter((t) => t.tipo === "filme" && t.fundo).slice(0, 10);
+  const comOnde = await Promise.all(
+    candidatos.map(async ({ tipo, id, nome, ano, fundo, sinopse, nota }) => {
+      const d = await ondeVer(tipo, id);
+      return {
+        titulo: { tipo, id, nome, ano, fundo, sinopse, nota },
+        onde: d ? incluidas(d).slice(0, 2) : [],
+      };
+    }),
+  );
+  return [
+    ...comOnde.filter((d) => d.onde.length > 0),
+    ...comOnde.filter((d) => d.onde.length === 0),
+  ].slice(0, MAX_DESTAQUES);
 }
 
 async function Fileiras() {
   const [alta, curtos, series] = await Promise.all([
     emAlta(),
-    descobrir("filme", { duracaoMax: 100, notaMin: 7, ordem: "popularidade", votosMin: 500, soIncluidos: true }),
+    descobrir("filme", {
+      duracaoMax: 100,
+      notaMin: 7,
+      ordem: "popularidade",
+      votosMin: 500,
+      soIncluidos: true,
+    }),
     descobrir("serie", { notaMin: 8, votosMin: 500, soIncluidos: true }),
   ]);
   return (
@@ -84,7 +136,10 @@ async function Fileiras() {
 }
 
 const VerTodos = ({ href }: { href: string }) => (
-  <Link href={href} className="flex shrink-0 items-center gap-2 font-medium text-lilas hover:underline">
+  <Link
+    href={href}
+    className="flex shrink-0 items-center gap-2 font-medium text-lilas hover:underline"
+  >
     Ver mais <FaArrowRight className="size-3" aria-hidden="true" />
   </Link>
 );

@@ -7,8 +7,9 @@ import { lerRef, type TipoMidia, type TituloDetalhado } from "@/lib/domain/types
 import { chaveConfigurada } from "@/lib/tmdb/cliente";
 import { detalhes } from "@/lib/tmdb/catalogo";
 import { BotaoDuvida, BotoesLista, MinhaNota } from "./AcoesTitulo";
-import { Fileira, Poster } from "./Cartao";
+import { Poster } from "./Cartao";
 import { Catalogo } from "./Catalogo";
+import { Fileira } from "./Fileira";
 import { Imagem, urlImagem } from "./Imagem";
 import { OndeAssistir } from "./OndeAssistir";
 
