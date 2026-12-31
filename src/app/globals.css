@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+@theme {
+  --color-fundo: #0b0912;
+  --color-painel: #161222;
+  --color-painel-2: #211b33;
+  --color-linha: #332b4d;
+  --color-texto: #f4f2f9;
+  --color-suave: #b1aac4;
+  /* As duas cores do cinema-app. */
+  --color-roxo: #6100ff;
+  --color-verde: #00ba61;
+  /* Roxo clareado: o original não tem contraste para texto sobre o fundo escuro. */
+  --color-lilas: #b794ff;
+
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --breakpoint-xs: 26rem;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply bg-fundo text-texto antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-verde);
+    outline-offset: 3px;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+@utility titulo {
+  font-stretch: 72%;
+  font-weight: 850;
+  line-height: 0.98;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+@utility miolo {
+  width: min(100% - 2rem, 76rem);
+  margin-inline: auto;
+}
+
+@utility trilho {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-linha) transparent;
+}
+
+@utility botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.15rem;
+  border-radius: 0.8rem;
+  font-weight: 650;
+  text-align: center;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+@utility botao-roxo {
+  background: var(--color-roxo);
+  color: white;
+  &:hover {
+    background: #7a29ff;
+  }
+}
+
+@utility botao-linha {
+  border: 1.5px solid var(--color-linha);
+  &:hover {
+    border-color: var(--color-lilas);
+  }
+  &[aria-pressed="true"] {
+    background: var(--color-verde);
+    border-color: var(--color-verde);
+    color: #04150c;
+  }
+}
+
+@utility campo {
+  min-height: 2.75rem;
+  width: 100%;
+  border: 1.5px solid var(--color-linha);
+  border-radius: 0.8rem;
+  background: var(--color-painel);
+  padding: 0.4rem 0.8rem;
+  color: var(--color-texto);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .surgir {
+    animation: surgir 0.35s ease-out both;
+  }
+  @keyframes surgir {
+    from {
+      opacity: 0;
+      transform: translateY(0.6rem);
+    }
+  }
+}

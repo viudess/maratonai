@@ -1,0 +1,68 @@
+"use client";
+
+import type { Disponibilidade, Plataforma } from "@/lib/domain/types";
+import { useEstado } from "@/lib/store/usar-estado";
+import { Aviso } from "./Aviso";
+import { LogoPlataforma } from "./LogoPlataforma";
+import { Pasta } from "./Pasta";
+
+const GRUPOS = [
+  { chave: "streaming", nome: "Na assinatura" },
+  { chave: "gratis", nome: "Grátis" },
+  { chave: "aluguel", nome: "Para alugar" },
+  { chave: "compra", nome: "Para comprar" },
+] as const;
+
+export function OndeAssistir({ onde }: { onde: Disponibilidade }) {
+  const minhas = useEstado()?.plataformas ?? [];
+  const grupos = GRUPOS.filter((g) => onde[g.chave].length > 0);
+
+  return (
+    <Pasta aba="Onde assistir no Brasil" cor="verde">
+      {grupos.length === 0 ? (
+        <Aviso titulo="Ainda não está em nenhum streaming no Brasil">
+          <p>Guarde em “Quero ver” e volte depois: os catálogos mudam toda semana.</p>
+        </Aviso>
+      ) : (
+        <>
+          <div className="grid gap-x-10 gap-y-7 md:grid-cols-2">
+            {grupos.map((g) => (
+              <div key={g.chave}>
+                <h3 className="mb-3 font-bold">{g.nome}</h3>
+                <ul className="flex flex-wrap gap-2.5">
+                  {onde[g.chave].map((p) => (
+                    <Item key={p.chave} plataforma={p} minha={g.chave === "streaming" && minhas.includes(p.chave)} />
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            {onde.link && (
+              <a href={onde.link} className="botao botao-roxo" target="_blank" rel="noreferrer">
+                Ver links para assistir
+              </a>
+            )}
+            <p className="text-sm text-suave">
+              Os links abrem na página do TMDB. Disponibilidade por JustWatch.
+            </p>
+          </div>
+        </>
+      )}
+    </Pasta>
+  );
+}
+
+function Item({ plataforma, minha }: { plataforma: Plataforma; minha: boolean }) {
+  return (
+    <li
+      className={`flex items-center gap-3 rounded-2xl border-2 p-1.5 pr-4 ${minha ? "border-verde" : "border-transparent bg-painel-2"}`}
+    >
+      <LogoPlataforma plataforma={plataforma} />
+      <span className="leading-tight">
+        <span className="font-semibold">{plataforma.nome}</span>
+        {minha && <span className="block text-sm text-verde">Você já assina</span>}
+      </span>
+    </li>
+  );
+}
