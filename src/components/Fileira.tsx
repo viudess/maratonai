@@ -10,10 +10,13 @@ export function Fileira({
   nome,
   titulos,
   extra,
+  motivos,
 }: {
   nome: string;
   titulos: Titulo[];
   extra?: ReactNode;
+  /** Por que cada título está aqui, pela referência dele. */
+  motivos?: Record<string, string>;
 }) {
   const lista = useRef<HTMLUListElement>(null);
   const [{ pagina, paginas }, setPosicao] = useState({ pagina: 0, paginas: 1 });
@@ -77,7 +80,7 @@ export function Fileira({
         <ul ref={lista} className="fileira">
           {titulos.map((t) => (
             <li key={refDe(t)}>
-              <Cartao titulo={t} compacto />
+              <Cartao titulo={t} compacto motivo={motivos?.[refDe(t)]} />
             </li>
           ))}
         </ul>

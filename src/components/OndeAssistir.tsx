@@ -1,9 +1,11 @@
 "use client";
 
 import type { Disponibilidade, Plataforma } from "@/lib/domain/types";
+import { medir } from "@/lib/medir";
 import { useEstado } from "@/lib/store/usar-estado";
 import { Aviso } from "./Aviso";
 import { LogoPlataforma } from "./LogoPlataforma";
+import { MedirOnde } from "./Medir";
 import { Pasta } from "./Pasta";
 
 const GRUPOS = [
@@ -19,6 +21,7 @@ export function OndeAssistir({ onde }: { onde: Disponibilidade }) {
 
   return (
     <Pasta aba="Onde assistir no Brasil" cor="verde">
+      <MedirOnde />
       {grupos.length === 0 ? (
         <Aviso titulo="Ainda não está em nenhum streaming no Brasil">
           <p>Guarde em “Quero ver” e volte depois: os catálogos mudam toda semana.</p>
@@ -39,7 +42,7 @@ export function OndeAssistir({ onde }: { onde: Disponibilidade }) {
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             {onde.link && (
-              <a href={onde.link} className="botao botao-roxo" target="_blank" rel="noreferrer">
+              <a href={onde.link} className="botao botao-roxo" target="_blank" rel="noreferrer" onClick={() => medir("abriu-links")}>
                 Ver links para assistir
               </a>
             )}

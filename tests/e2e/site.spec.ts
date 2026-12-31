@@ -101,9 +101,9 @@ test("erros: título inexistente, consulta inválida e TMDB fora do ar", async (
 });
 
 test("nenhuma página rola para o lado e a chave não vai para o navegador", async ({ page }) => {
-  for (const caminho of ["/", "/buscar", "/filme/5", "/escolher", "/meus-streamings", "/sobre"]) {
+  for (const caminho of ["/", "/descobrir", "/grupo", "/numeros", "/buscar", "/filme/5", "/escolher", "/meus-streamings", "/sobre"]) {
     const resposta = await page.goto(caminho);
-    expect(await resposta?.text()).not.toContain("token-de-teste");
+    expect(await resposta?.text()).not.toMatch(/(token|senha)-de-teste/);
     await page.waitForLoadState("networkidle");
     const sobra = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

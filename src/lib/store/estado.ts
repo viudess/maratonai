@@ -13,10 +13,30 @@ export interface Estado {
   precos: Record<string, number>;
   /** Títulos em comparação. */
   duvida: string[];
+  /** Títulos passados em Descobrir, para não aparecerem de novo. */
+  recusados: string[];
+  /** Grupos em que a pessoa entrou, do mais novo para o mais antigo. */
+  grupos: MeuGrupo[];
+}
+
+export interface MeuGrupo {
+  codigo: string;
+  /** Senha da pessoa neste grupo. Não aparece para os outros participantes. */
+  pessoa: string;
+  entrouEm: number;
 }
 
 export const MAX_DUVIDA = 4;
-export const VAZIO: Estado = { lista: [], plataformas: [], precos: {}, duvida: [] };
+export const MAX_RECUSADOS = 600;
+const MAX_GRUPOS = 10;
+export const VAZIO: Estado = {
+  lista: [],
+  plataformas: [],
+  precos: {},
+  duvida: [],
+  recusados: [],
+  grupos: [],
+};
 
 export type ResumoTitulo = Pick<Titulo, "tipo" | "id" | "nome" | "ano" | "poster">;
 
@@ -62,6 +82,15 @@ export function lerEstado(texto: string | null): Estado {
       ),
     ),
     duvida: textos(bruto.duvida).filter(lerRef).slice(0, MAX_DUVIDA),
+    recusados: textos(bruto.recusados).filter(lerRef).slice(-MAX_RECUSADOS),
+    grupos: (Array.isArray(bruto.grupos) ? bruto.grupos : [])
+      .flatMap((x): MeuGrupo[] => {
+        const { codigo, pessoa, entrouEm } = objeto(x);
+        return typeof codigo === "string" && typeof pessoa === "string"
+          ? [{ codigo, pessoa, entrouEm: typeof entrouEm === "number" ? entrouEm : 0 }]
+          : [];
+      })
+      .slice(0, MAX_GRUPOS),
   };
 }
 
@@ -128,3 +157,35 @@ export function alternarDuvida(e: Estado, ref: RefTitulo): Estado {
   const duvida = alternar(e.duvida, refDe(ref));
   return duvida.length > MAX_DUVIDA ? e : { ...e, duvida };
 }
+
+export type Voto = "sim" | "nao" | "super";
+
+/** Decisão tomada em Descobrir. Com a comparação cheia, o "super" só guarda na lista. */
+export function decidir(e: Estado, t: ResumoTitulo, voto: Voto, agora: number): Estado {
+  const ref = refDe(t);
+  if (voto === "nao") {
+    return { ...e, recusados: [...e.recusados.filter((r) => r !== ref), ref].slice(-MAX_RECUSADOS) };
+  }
+  const guardado = acharNaLista(e, t) ? e : marcar(e, t, "quero", agora);
+  return voto === "super" && !e.duvida.includes(ref) ? alternarDuvida(guardado, t) : guardado;
+}
+
+/** Volta atrás em uma decisão: o título some de onde tiver sido colocado. */
+export function desfazer(e: Estado, ref: RefTitulo): Estado {
+  const fora = (r: string) => r !== refDe(ref);
+  return { ...remover(e, ref), recusados: e.recusados.filter(fora), duvida: e.duvida.filter(fora) };
+}
+
+/** Tudo sobre o que a pessoa já se decidiu, para não oferecer de novo. */
+export const decididos = (e: Estado) =>
+  new Set([...e.lista.map(refDe), ...e.recusados, ...e.duvida]);
+
+export const entrarNoGrupo = (e: Estado, grupo: MeuGrupo): Estado => ({
+  ...e,
+  grupos: [grupo, ...e.grupos.filter((g) => g.codigo !== grupo.codigo)].slice(0, MAX_GRUPOS),
+});
+
+export const esquecerGrupo = (e: Estado, codigo: string): Estado => ({
+  ...e,
+  grupos: e.grupos.filter((g) => g.codigo !== codigo),
+});

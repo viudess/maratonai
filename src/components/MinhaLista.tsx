@@ -42,11 +42,6 @@ export function MinhaLista() {
             <FaDice aria-hidden="true" /> Sortear um
           </button>
         )}
-        {estado.duvida.length > 0 && (
-          <Link href="/comparar" className="botao botao-linha">
-            Ver comparação ({estado.duvida.length})
-          </Link>
-        )}
       </div>
 
       <div role="status">
@@ -68,7 +63,7 @@ export function MinhaLista() {
           <p>
             {aba === "quero"
               ? "Toque em “Quero ver” em qualquer filme ou série para guardar aqui."
-              : "Marque “Já vi” e dê sua nota. O quiz deixa de sugerir o que você já viu."}
+              : "Marque “Já vi” e dê sua nota. Com notas 4 e 5, o início ganha a lista “Para você”."}
           </p>
           <Link href="/escolher" className="botao botao-roxo mt-5">
             Me ajuda a escolher

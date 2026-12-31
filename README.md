@@ -11,10 +11,12 @@ Quem assina vários streamings perde tempo em duas etapas: decidir o que ver e d
 | Pergunta da pessoa | O que o site oferece |
 | --- | --- |
 | O que eu vejo hoje? | Quiz de quatro perguntas, com três sugestões e o motivo de cada uma |
+| E se eu quiser só ir passando? | Cartas com sinopse e streaming: direita guarda, esquerda passa, para cima compara |
+| E quando é mais gente? | Um link para o grupo: cada pessoa arrasta as mesmas cartas e, quando todos gostam, dá match |
 | Onde está? | Assinatura, grátis, aluguel e compra no Brasil, com destaque para o que ela já assina |
 | Qual assinatura vale a pena? | Quanto cada serviço acrescenta à lista dela e quanto custa por título |
 
-Também tem busca com filtros, página de cada título com trailer, elenco e temporadas, lista pessoal com notas, sorteio e comparação de até quatro títulos.
+Quem dá notas ao que já viu ganha uma lista "Para você", com o motivo de cada indicação. Também tem busca com filtros, página de cada título com trailer, elenco e temporadas, lista pessoal com notas, sorteio e comparação de até quatro títulos.
 
 ## Decisões de produto
 
@@ -22,7 +24,9 @@ Também tem busca com filtros, página de cada título com trailer, elenco e tem
 - **Preço é informado por quem usa.** Mensalidades mudam o tempo todo, e um valor desatualizado levaria a uma decisão errada.
 - **Poucos votos não vencem muitos.** A nota usada nas sugestões é uma média bayesiana.
 - **Com crianças, o que falta conta contra.** Título sem classificação indicativa informada não é sugerido.
-- **Sem cadastro.** Lista, notas e streamings ficam no navegador. Menos atrito para começar e nenhum dado pessoal para guardar.
+- **Sem cadastro.** Lista, notas e streamings ficam no navegador. O grupo só pede um apelido, e tudo dele é apagado 7 dias depois do último voto.
+- **Quem abriu o convite e não votou não trava o grupo.** O match considera quem já começou a votar. Ninguém vê quem votou contra.
+- **Medir sem vigiar.** O site conta quantas visitas terminam o quiz e chegam a "Onde assistir", e guarda só o total do dia. O resultado fica em `/numeros`.
 
 ## Como foi feito
 
@@ -37,14 +41,15 @@ src/
   components/   interface
 tests/
   unidade/      regras, mapeamento dos dados e estado
-  e2e/          jornadas completas, contra um TMDB falso
+  e2e/          jornadas completas, contra um TMDB e um Redis falsos
 ```
 
 - A chave do TMDB nunca chega ao navegador: as páginas e as rotas `/api` consultam o catálogo pelo servidor.
 - As respostas do TMDB ficam em cache por horas, para a página abrir rápido e respeitar os limites da API.
+- O grupo usa um Redis: cada voto é um campo separado, então votos ao mesmo tempo não se perdem. As telas consultam o grupo a cada 3 segundos, menos quando ele está parado, e nunca com a página escondida.
 - As rotas de API validam a entrada com Zod e limitam a quantidade de itens.
 - O TMDB separa um serviço do seu plano com anúncios. O site junta os dois, porque para quem assina é a mesma coisa.
-- Os testes de ponta a ponta usam um servidor que imita o TMDB e aplica os filtros, então rodam sem internet e sem chave.
+- Os testes de ponta a ponta usam um servidor que imita o TMDB e aplica os filtros, e outro que imita o Redis, então rodam sem internet e sem chave.
 
 ## Rodar no seu computador
 
@@ -71,6 +76,16 @@ npm run build && npm run test:e2e   # na primeira vez: npx playwright install ch
 2. [Importe este repositório](https://vercel.com/new). A Vercel reconhece o Next.js sozinha.
 3. Em **Environment Variables**, crie `TMDB_API_TOKEN` com o token do TMDB.
 4. Clique em **Deploy**.
+
+### Ligar os grupos e as métricas
+
+Sem banco de dados, o site funciona normalmente e só esconde esses dois recursos. Para ligar:
+
+1. Instale o [Upstash for Redis](https://vercel.com/marketplace/upstash/upstash-kv) pela Vercel, no plano gratuito.
+2. Conecte o banco ao projeto. A Vercel cria `KV_REST_API_URL` e `KV_REST_API_TOKEN` sozinha.
+3. Faça um novo deploy.
+
+### Atualizar
 
 Cada envio à branch `main` publica uma versão nova. Se mudar uma variável depois, faça um novo deploy para ela valer. Com domínio próprio, defina também `SITE_URL`.
 

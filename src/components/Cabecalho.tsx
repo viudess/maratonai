@@ -5,20 +5,26 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import {
   FaBookmark,
+  FaLayerGroup,
   FaMagnifyingGlass,
   FaScaleBalanced,
   FaTv,
   FaWandMagicSparkles,
 } from "react-icons/fa6";
+import { BarraComparacao } from "./BarraComparacao";
 import { Marca } from "./Marca";
 
 const LINKS = [
   { href: "/escolher", nome: "Me ajuda a escolher", curto: "Escolher", Icone: FaWandMagicSparkles },
+  { href: "/descobrir", nome: "Descobrir", curto: "Descobrir", Icone: FaLayerGroup },
   { href: "/buscar", nome: "Buscar", curto: "Buscar", Icone: FaMagnifyingGlass },
   { href: "/minha-lista", nome: "Minha lista", curto: "Lista", Icone: FaBookmark },
   { href: "/meus-streamings", nome: "Meus streamings", curto: "Streamings", Icone: FaTv },
-  { href: "/vale-a-pena", nome: "Vale a pena assinar?", curto: "Assinar?", Icone: FaScaleBalanced },
+  { href: "/vale-a-pena", nome: "Vale a pena assinar?", curto: null, Icone: FaScaleBalanced },
 ];
+
+/** Nestas páginas a comparação já está à mão, e a barra cobriria os botões. */
+const SEM_BARRA = /^\/(comparar|descobrir|grupo)(\/|$)/;
 
 /** O endereço de páginas como /filme/1 só é conhecido na visita: até lá, nada fica marcado. */
 export const Cabecalho = () => (
@@ -59,7 +65,7 @@ function Navegacao({ caminho }: { caminho: string | null }) {
         className="fixed inset-x-0 bottom-0 z-20 border-t border-linha bg-fundo pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <ul className="grid grid-cols-5">
-          {LINKS.map(({ href, curto, Icone }) => (
+          {LINKS.filter((l) => l.curto).map(({ href, curto, Icone }) => (
             <li key={href}>
               <Link
                 href={href}
@@ -73,6 +79,7 @@ function Navegacao({ caminho }: { caminho: string | null }) {
           ))}
         </ul>
       </nav>
+      {caminho && !SEM_BARRA.test(caminho) && <BarraComparacao />}
     </>
   );
 }

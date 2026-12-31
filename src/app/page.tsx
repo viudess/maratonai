@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { FaArrowRight } from "react-icons/fa6";
+import { FaArrowRight, FaLayerGroup } from "react-icons/fa6";
+import { AtalhoGrupo } from "@/components/AtalhoGrupo";
 import { FileiraCarregando } from "@/components/Cartao";
 import { Catalogo } from "@/components/Catalogo";
 import { Fichario, type Destaque } from "@/components/Fichario";
 import { Fileira } from "@/components/Fileira";
 import { NosMeusStreamings } from "@/components/NosMeusStreamings";
+import { ParaVoce } from "@/components/ParaVoce";
 import { corDaImagem } from "@/lib/cor-da-imagem";
 import { incluidas } from "@/lib/domain/plataformas";
 import { HUMORES } from "@/lib/domain/sugestoes";
@@ -21,6 +23,10 @@ export default function Inicio() {
       <Suspense fallback={<Fichario convite={<Convite />} destaques={[]} />}>
         <Destaques />
       </Suspense>
+
+      <Jogos />
+
+      <ParaVoce />
 
       <NosMeusStreamings />
 
@@ -37,6 +43,25 @@ export default function Inicio() {
     </div>
   );
 }
+
+const Jogos = () => (
+  <section className="flex flex-col gap-5 rounded-3xl bg-painel p-6 lg:flex-row lg:items-center lg:justify-between">
+    <div className="max-w-2xl">
+      <h2 className="titulo text-3xl">Prefere ir passando as opções?</h2>
+      <p className="mt-2 text-suave">
+        Veja uma carta por vez, com sinopse e streaming, e arraste para guardar o que gostar.
+      </p>
+    </div>
+    <div className="flex shrink-0 flex-wrap gap-3">
+      <Link href="/descobrir" className="botao botao-roxo">
+        <FaLayerGroup aria-hidden="true" /> Descobrir
+      </Link>
+      <Suspense>
+        <AtalhoGrupo />
+      </Suspense>
+    </div>
+  </section>
+);
 
 const Convite = () => (
   <div className="relative flex h-full items-center p-5 sm:p-8">

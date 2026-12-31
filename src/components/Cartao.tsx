@@ -38,9 +38,10 @@ type Props = {
   prioridade?: boolean;
   /** Em telas estreitas, esconde o ano para caber em três colunas. */
   compacto?: boolean;
+  motivo?: string;
 };
 
-export function Cartao({ titulo, prioridade, compacto }: Props) {
+export function Cartao({ titulo, prioridade, compacto, motivo }: Props) {
   return (
     <Link href={caminhoDe(titulo)} className="group block rounded-2xl focus-visible:outline-none">
       {/* A borda fica por cima do pôster: por fora, a rolagem das listas a cortaria. */}
@@ -60,6 +61,7 @@ export function Cartao({ titulo, prioridade, compacto }: Props) {
           </span>
         ) : null}
       </p>
+      {motivo && <p className="mt-1 line-clamp-2 text-sm text-lilas">{motivo}</p>}
     </Link>
   );
 }

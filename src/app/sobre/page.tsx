@@ -46,9 +46,19 @@ export default function PaginaSobre() {
         </Secao>
         <Secao titulo="O que fica guardado">
           <p>
-            Sua lista, suas notas e seus streamings ficam no seu navegador. Não há cadastro nem
-            banco de dados. Para gerar sugestões, o site envia ao próprio servidor os streamings
+            Sua lista, suas notas e seus streamings ficam no seu navegador. Não há cadastro. Para
+            gerar sugestões, o site envia ao próprio servidor os streamings
             marcados e os códigos dos títulos, sem identificar você.
+          </p>
+          <p>
+            Nos grupos, o servidor guarda o apelido de cada pessoa e os votos dela, e apaga tudo 7
+            dias depois do último voto. O grupo vê os apelidos e quantas pessoas gostaram de cada
+            título, não quem votou contra. Para evitar abuso, quem cria um grupo tem o endereço de
+            rede transformado em um código, que some em uma hora.
+          </p>
+          <p>
+            O site também conta quantas visitas passam por cada etapa, como terminar o quiz. Só o
+            total do dia é guardado, e quem pede ao navegador para não ser medido não é contado.
           </p>
         </Secao>
       </div>

@@ -14,6 +14,7 @@ import {
   type Sugestao,
 } from "@/lib/domain/sugestoes";
 import { caminhoDe, refDe } from "@/lib/domain/types";
+import { medir } from "@/lib/medir";
 import { useApi } from "@/lib/store/usar-api";
 import { useEstado } from "@/lib/store/usar-estado";
 import { BotoesLista } from "./AcoesTitulo";
@@ -82,7 +83,11 @@ export function Quiz() {
             <li key={o.valor}>
               <button
                 type="button"
-                onClick={() => setRespostas((r) => ({ ...r, [pergunta.campo]: o.valor }))}
+                onClick={() => {
+                  medir("quiz-comecou");
+                  if (etapa === PERGUNTAS.length - 1) medir("quiz-terminou");
+                  setRespostas((r) => ({ ...r, [pergunta.campo]: o.valor }));
+                }}
                 className="h-full min-h-20 w-full rounded-2xl bg-white px-5 py-4 text-left text-[#2b0072] transition-colors hover:bg-verde hover:text-[#04150c]"
               >
                 <span className="block text-xl font-bold">{o.nome}</span>

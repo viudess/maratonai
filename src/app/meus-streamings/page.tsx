@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { MeusStreamings } from "@/components/MeusStreamings";
 
 export const metadata: Metadata = {
@@ -15,6 +16,9 @@ export default function PaginaStreamings() {
         considerar só isso. A escolha fica salva neste navegador.
       </p>
       <MeusStreamings />
+      <Link href="/vale-a-pena" className="botao botao-linha mt-10">
+        Ver se vale a pena assinar mais algum
+      </Link>
     </div>
   );
 }

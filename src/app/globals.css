@@ -320,3 +320,151 @@
     }
   }
 }
+
+/* Cartas de Descobrir e do grupo: ver src/components/Baralho.tsx. */
+@layer components {
+  .baralho {
+    position: relative;
+    height: clamp(22rem, 100dvh - 23.5rem, 36rem);
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+  .carta {
+    position: absolute;
+    inset: 0;
+    color: var(--letra);
+    transition: transform 0.2s;
+    /* Sem isto, arrastar para o lado ou para cima rolaria a página. */
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+    /* Separa cartas empilhadas de cores parecidas. */
+    filter: drop-shadow(0 2px 5px rgb(11 9 18 / 0.55));
+  }
+  .carta img {
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+  .carta[data-solta] {
+    cursor: grabbing;
+    transition: none;
+  }
+  .carta-corpo {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    margin-top: -1px;
+    overflow: hidden;
+    border-radius: 0 1.5rem 1.5rem;
+    background: var(--pasta);
+  }
+  .carta-imagem {
+    flex: 1 1 45%;
+    min-height: 5rem;
+    margin-bottom: -2rem;
+    mask-image: linear-gradient(to top, transparent, black 45%);
+  }
+  .carta-texto {
+    position: relative;
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0 1.25rem 0.5rem;
+  }
+  .carta-sinopse {
+    min-height: 4.5rem;
+    max-height: 9rem;
+    margin-top: 0.6rem;
+    padding-bottom: 1rem;
+    overflow-y: auto;
+    line-height: 1.5;
+    /* Mostra que o texto continua, em vez de cortar uma linha ao meio. */
+    mask-image: linear-gradient(to top, transparent, black 1.25rem);
+    /* A sinopse rola para cima e para baixo; para os lados, arrasta a carta. */
+    touch-action: pan-y;
+    scrollbar-width: thin;
+    scrollbar-color: currentColor transparent;
+  }
+  .carta-selo {
+    position: absolute;
+    top: 4rem;
+    left: 50%;
+    padding: 0.5rem 1.1rem;
+    transform: translateX(-50%);
+    border-radius: 0.8rem;
+    background: var(--color-texto);
+    color: var(--color-fundo);
+    font-size: 1.75rem;
+    white-space: nowrap;
+    &[data-voto="sim"] {
+      background: var(--color-verde);
+    }
+    &[data-voto="super"] {
+      background: var(--color-roxo);
+      color: white;
+    }
+  }
+  .carta-saindo {
+    z-index: 3;
+    pointer-events: none;
+    animation: carta-sair 0.24s ease-in both;
+    --fim-x: 0px;
+    --fim-y: 0px;
+    --giro: 0deg;
+    &[data-voto="sim"] {
+      --fim-x: min(60vw, 32rem);
+      --giro: 10deg;
+    }
+    &[data-voto="nao"] {
+      --fim-x: max(-60vw, -32rem);
+      --giro: -10deg;
+    }
+    &[data-voto="super"] {
+      --fim-y: -24rem;
+    }
+  }
+  @keyframes carta-sair {
+    from {
+      transform: translate(var(--x), var(--y)) rotate(calc(var(--x) / 28px * 1deg));
+    }
+    to {
+      transform: translate(calc(var(--x) + var(--fim-x)), calc(var(--y) + var(--fim-y)))
+        rotate(var(--giro));
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .carta {
+      transition: none;
+    }
+    .carta-saindo {
+      animation-duration: 1ms;
+    }
+  }
+  @media (min-width: 64rem) {
+    .baralho {
+      max-width: 62rem;
+      height: clamp(24rem, 100dvh - 24rem, 31rem);
+    }
+    .carta-corpo {
+      flex-direction: row-reverse;
+    }
+    .carta-imagem {
+      flex: 1;
+      margin: 0 0 0 -4rem;
+      mask-image: linear-gradient(to right, transparent, black 35%);
+    }
+    .carta-texto {
+      flex: 0 0 50%;
+      justify-content: center;
+      padding: 1.5rem 0 1.5rem 2rem;
+    }
+    .carta-sinopse {
+      max-height: 12rem;
+      font-size: 1.05rem;
+    }
+  }
+}

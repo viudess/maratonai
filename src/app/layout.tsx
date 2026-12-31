@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import { Cabecalho } from "@/components/Cabecalho";
+import { Medir } from "@/components/Medir";
 import { Rodape } from "@/components/Rodape";
 import { DESCRICAO, URL_SITE } from "@/lib/site";
 import "./globals.css";
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Pular para o conteúdo
         </a>
         <Cabecalho />
+        <Medir evento="visita" />
         <main id="conteudo" className="flex-1">
           {children}
         </main>

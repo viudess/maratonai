@@ -1,3 +1,5 @@
+import type { CorPasta } from "./cor";
+
 export type TipoMidia = "filme" | "serie";
 
 /** Título resumido, o suficiente para um cartão. */
@@ -61,6 +63,15 @@ export interface TituloDetalhado extends Titulo {
   temporadas: Temporada[];
   parecidos: Titulo[];
   disponibilidade: Disponibilidade;
+}
+
+/** O que aparece em cada carta de Descobrir e do grupo. */
+export interface Carta
+  extends Pick<Titulo, "tipo" | "id" | "nome" | "ano" | "poster" | "fundo" | "sinopse" | "nota"> {
+  duracao: number | null;
+  generos: string[];
+  onde: Plataforma[];
+  cor: CorPasta | null;
 }
 
 export interface Pagina<T> {
