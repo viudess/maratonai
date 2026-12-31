@@ -13,6 +13,7 @@ import {
 import type { IconType } from "react-icons";
 import { FaArrowRotateLeft, FaBookmark, FaStar, FaXmark } from "react-icons/fa6";
 import { duracao, nota } from "@/lib/domain/formato";
+import { minhasPrimeiro } from "@/lib/domain/plataformas";
 import { caminhoDe, refDe, type Carta } from "@/lib/domain/types";
 import type { Voto } from "@/lib/store/estado";
 import { useEstado } from "@/lib/store/usar-estado";
@@ -174,7 +175,7 @@ export function Baralho({ cartas, decidir, desfazer, nomes, IconeSuper, vazio }:
         )}
       </div>
 
-      <div className="mx-auto mt-7 grid max-w-xl grid-cols-3 gap-2 sm:gap-3">
+      <div className="mx-auto mt-5 grid max-w-xl sm:mt-7 grid-cols-3 gap-2 sm:gap-3">
         <button type="button" onClick={() => escolher("nao")} className="botao botao-linha min-h-14 px-2 max-sm:flex-col max-sm:gap-1 max-sm:text-sm">
           <FaXmark aria-hidden="true" /> {nomes.nao}
         </button>
@@ -265,12 +266,15 @@ function Conteudo({ carta: c }: { carta: Carta }) {
           <div data-rolagem tabIndex={0} role="group" aria-label="Sinopse" className="carta-sinopse">
             {c.sinopse}
           </div>
-          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold" aria-label="Onde assistir">
-            {c.onde.slice(0, 3).map((p) => (
+          <ul className="carta-onde mt-3 flex flex-wrap gap-x-2.5 gap-y-2 text-sm sm:gap-x-4 font-semibold" aria-label="Onde assistir">
+            {minhasPrimeiro(c.onde, minhas).slice(0, 3).map((p, i) => (
               <li key={p.chave} className="flex items-center gap-2">
                 <LogoPlataforma plataforma={p} className="size-7" />
-                {p.nome}
-                {minhas.includes(p.chave) && " (você assina)"}
+                {/* No celular, só o primeiro leva o nome: sobra espaço para a sinopse. */}
+                <span className={i > 0 ? "max-sm:sr-only" : ""}>
+                  {p.nome}
+                  {minhas.includes(p.chave) && " (você assina)"}
+                </span>
               </li>
             ))}
             {c.onde.length > 3 && <li className="self-center">e mais {c.onde.length - 3}</li>}

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { FaCodeCompare } from "react-icons/fa6";
+import { useEffect, useState, type ReactNode } from "react";
+import { FaCodeCompare, FaSliders } from "react-icons/fa6";
 import { refDe, type Carta } from "@/lib/domain/types";
 import { medir } from "@/lib/medir";
 import { decidir, decididos, desfazer, MAX_DUVIDA, type Voto } from "@/lib/store/estado";
@@ -14,21 +14,52 @@ import { CamposFiltro, FILTRO_INICIAL } from "./FiltroCartas";
 const NOMES: Record<Voto, string> = { nao: "Passar", super: "Comparar", sim: "Quero ver" };
 const MINIMO = 4;
 
-export function Descobrir() {
+export function Descobrir({ atalho }: { atalho: ReactNode }) {
   const estado = useEstado();
   const [filtro, setFiltro] = useState(FILTRO_INICIAL);
-  if (!estado) return <Carregando texto="Embaralhando…" />;
+  const [aberto, setAberto] = useState(false);
 
-  const minhas = filtro.soMeus ? [...estado.plataformas].sort() : [];
+  const minhas = estado && filtro.soMeus ? [...estado.plataformas].sort() : [];
   const consulta = new URLSearchParams({ tipo: filtro.tipo, plataformas: minhas.join(",") });
   if (filtro.genero) consulta.set("genero", filtro.genero);
 
+  const ligados = [filtro.tipo !== "tudo", filtro.genero, minhas.length].filter(Boolean).length;
+
   return (
     <>
-      <div className="mx-auto mb-5 grid max-w-xl grid-cols-2 gap-x-3 lg:mb-7">
-        <CamposFiltro filtro={filtro} mudar={setFiltro} temStreamings={estado.plataformas.length > 0} />
+      <div className="mx-auto mb-3 flex max-w-248 items-center justify-between gap-1.5 sm:mb-4 sm:gap-3">
+        <div className="mr-auto">
+          <h1 className="titulo text-2xl sm:text-5xl">Seleção</h1>
+          <p className="mt-1 text-suave max-sm:sr-only">
+            Arraste: direita guarda, esquerda passa, para cima compara.
+          </p>
+        </div>
+        {/* No celular, os filtros ficam guardados para a carta ocupar a tela. */}
+        <button
+          type="button"
+          aria-expanded={aberto}
+          aria-controls="filtros-cartas"
+          onClick={() => setAberto(!aberto)}
+          className="botao botao-linha px-3 text-sm sm:hidden"
+        >
+          <FaSliders className="max-[21rem]:hidden" aria-hidden="true" />
+          Filtros{ligados > 0 && ` (${ligados})`}
+        </button>
+        {atalho}
       </div>
-      <Fila key={consulta.toString()} consulta={consulta.toString()} />
+      {estado ? (
+        <>
+          <div
+            id="filtros-cartas"
+            className={`mx-auto mb-3 grid max-w-xl grid-cols-2 gap-x-3 sm:mb-5 lg:mb-7 ${aberto ? "" : "max-sm:hidden"}`}
+          >
+            <CamposFiltro filtro={filtro} mudar={setFiltro} temStreamings={estado.plataformas.length > 0} />
+          </div>
+          <Fila key={consulta.toString()} consulta={consulta.toString()} />
+        </>
+      ) : (
+        <Carregando texto="Embaralhando…" />
+      )}
     </>
   );
 }

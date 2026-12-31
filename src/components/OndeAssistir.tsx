@@ -1,7 +1,7 @@
 "use client";
 
 import { FaChevronDown } from "react-icons/fa6";
-import { incluidas } from "@/lib/domain/plataformas";
+import { incluidas, minhasPrimeiro } from "@/lib/domain/plataformas";
 import type { Disponibilidade, Plataforma } from "@/lib/domain/types";
 import { medir } from "@/lib/medir";
 import { useEstado } from "@/lib/store/usar-estado";
@@ -95,12 +95,6 @@ export function OndeResumo({ onde }: { onde: Disponibilidade }) {
     </a>
   );
 }
-
-/** O que a pessoa já assina nunca pode ficar escondido no celular. */
-const minhasPrimeiro = (plataformas: Plataforma[], minhas: string[]) => [
-  ...plataformas.filter((p) => minhas.includes(p.chave)),
-  ...plataformas.filter((p) => !minhas.includes(p.chave)),
-];
 
 function Item({ plataforma, minha }: { plataforma: Plataforma; minha: boolean }) {
   return (

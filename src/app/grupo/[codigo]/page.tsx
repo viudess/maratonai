@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function PaginaSala() {
   return (
-    <div className="miolo pt-5 lg:pt-10">
+    <div className="miolo pt-3 sm:pt-5 lg:pt-10">
       <Suspense fallback={<Carregando texto="Abrindo o grupo…" />}>
         <SalaGrupo />
       </Suspense>

@@ -57,3 +57,9 @@ export function incluidas(d: Disponibilidade): Plataforma[] {
     return true;
   });
 }
+
+/** O que a pessoa já assina nunca pode ficar escondido no celular. */
+export const minhasPrimeiro = (plataformas: Plataforma[], minhas: string[]) => [
+  ...plataformas.filter((p) => minhas.includes(p.chave)),
+  ...plataformas.filter((p) => !minhas.includes(p.chave)),
+];

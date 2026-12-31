@@ -45,7 +45,7 @@ test("arrastar guarda, passa e compara, e dá para desfazer", async ({ page }) =
   await expect(page.getByRole("heading", { name: segunda, level: 3 })).toHaveCount(0);
 });
 
-test("teclado, filtros e o limite de quatro na comparação", async ({ page }) => {
+test("teclado, filtros e o limite de quatro na comparação", async ({ page, isMobile }) => {
   await page.goto("/descobrir");
   await expect(carta(page)).toBeVisible();
   for (let n = 1; n <= 4; n++) {
@@ -59,6 +59,7 @@ test("teclado, filtros e o limite de quatro na comparação", async ({ page }) =
   await page.keyboard.press("ArrowLeft");
   await expect(carta(page).getByRole("heading")).not.toHaveText(quinta);
 
+  if (isMobile) await page.getByRole("button", { name: "Filtros" }).click();
   await page.getByLabel("Tipo").selectOption("filme");
   await page.getByLabel("Gênero").selectOption("documentario");
   await expect(carta(page).getByRole("heading")).toHaveText("O Colecionador de Mapas");
@@ -209,4 +210,28 @@ test("as métricas contam uma vez por visita e respeitam quem não quer ser medi
 
   await page.goto("/numeros");
   await expect(page.getByRole("row", { name: /Visitas/ })).toBeVisible();
+});
+
+test("no celular, a carta e os três botões cabem na tela, sem rolar", async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  await page.setViewportSize({ width: 347, height: 772 });
+  // Repete: o menu pode ser trocado enquanto a página termina de carregar.
+  const cabe = () => expect(async () => {
+    const menu = (await page.getByRole("navigation", { name: "Principal" }).boundingBox())!;
+    const botao = (await page.getByRole("button", { name: "Passar" }).boundingBox())!;
+    const area = (await carta(page).boundingBox())!;
+    expect(area.y + area.height).toBeLessThan(botao.y);
+    expect(botao.y + botao.height).toBeLessThanOrEqual(menu.y);
+  }).toPass({ timeout: 5000 });
+  await page.goto("/descobrir");
+  await expect(carta(page)).toBeVisible();
+  await cabe();
+  // Sobra espaço para ler: pelo menos seis linhas de sinopse.
+  expect((await carta(page).getByLabel("Sinopse").boundingBox())!.height).toBeGreaterThan(6 * 24);
+
+  await page.goto("/grupo");
+  await page.getByLabel("Como o grupo te chama?").fill("Ana");
+  await page.getByRole("button", { name: "Criar grupo" }).click();
+  await expect(carta(page)).toBeVisible();
+  await cabe();
 });

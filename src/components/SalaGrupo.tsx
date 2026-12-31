@@ -155,8 +155,10 @@ function Votacao({
           fechar={() => setVistos((v) => [...v, novo.titulo])}
         />
       )}
-      <div className="mx-auto mb-5 flex max-w-248 flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <ul className="flex flex-wrap gap-2" aria-label="Pessoas no grupo">
+      <div className="mx-auto mb-3 flex min-h-11 max-w-248 flex-wrap items-center justify-between gap-x-3 gap-y-3 sm:mb-5 sm:gap-x-6">
+        <ul
+          className="flex min-w-0 gap-2 max-sm:flex-[1_1_8rem] max-sm:overflow-x-auto max-sm:whitespace-nowrap max-sm:[scrollbar-width:none] sm:flex-wrap"
+          aria-label="Pessoas no grupo">
           {grupo.pessoas.map((p, i) => (
             <li key={i} className="flex items-center gap-2 rounded-xl bg-painel px-3 py-1.5 text-sm">
               <strong>{p.eu ? "Você" : p.nome}</strong>
@@ -175,14 +177,18 @@ function Votacao({
         {!sozinho && grupo.pessoas.length < MAX_PESSOAS && <Convidar />}
       </div>
       {sozinho && (
-        <div className="mx-auto mb-7 flex max-w-248 flex-wrap items-center justify-between gap-4 rounded-3xl bg-roxo p-5">
-          <p className="max-w-xl">
-            <strong className="block text-lg">Chame quem vai assistir com você</strong>
-            Mande o link do grupo. Enquanto a pessoa não chega, você já pode ir votando.
+        <div className="mx-auto mb-3 flex max-w-248 flex-wrap items-center justify-between gap-4 rounded-3xl bg-roxo p-5 max-sm:gap-2 max-sm:rounded-2xl max-sm:p-3 sm:mb-7">
+          <p className="max-w-xl max-sm:flex-[1_1_8rem]">
+            <strong className="block leading-tight sm:text-lg">Chame quem vai assistir com você</strong>
+            <span className="max-sm:sr-only">
+              Mande o link do grupo. Enquanto a pessoa não chega, você já pode ir votando.
+            </span>
           </p>
           <Convidar destaque />
         </div>
       )}
+      {/* O convite ocupa parte da tela: a carta desconta essa altura no celular. */}
+      <div className={sozinho ? "max-sm:[--fora:22.5rem]" : ""}>
       <Baralho
         cartas={restantes}
         nomes={NOMES}
@@ -211,6 +217,7 @@ function Votacao({
           </Aviso>
         }
       />
+      </div>
       <p role="alert" className="mt-3 text-center font-semibold empty:hidden">
         {falha}
       </p>
@@ -269,7 +276,7 @@ function Convidar({ destaque }: { destaque?: boolean }) {
           aria-label="Link do grupo"
           value={location.href}
           onFocus={(e) => e.target.select()}
-          className="campo w-72"
+          className="campo w-72 max-w-full"
         />
       )}
     </div>

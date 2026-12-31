@@ -444,6 +444,30 @@
     scrollbar-width: thin;
     scrollbar-color: currentColor transparent;
   }
+  @media (max-width: 39.99rem) {
+    .baralho {
+      /* O que sobra da tela depois do topo, dos três botões e do menu. */
+      height: clamp(
+        22rem,
+        100dvh - var(--fora, 17.25rem) - env(safe-area-inset-bottom, 0px),
+        42rem
+      );
+    }
+    .carta-imagem {
+      flex: 1 0 clamp(4.5rem, 22dvh - 4rem, 8.5rem);
+    }
+    .carta-sinopse {
+      max-height: none;
+    }
+  }
+  /* Tela baixa: uma linha só de streamings, para não tirar lugar da sinopse. */
+  @media (max-width: 39.99rem) and (max-height: 43rem) {
+    .carta-onde {
+      max-height: 1.75rem;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+  }
   .carta-selo {
     position: absolute;
     top: 4rem;

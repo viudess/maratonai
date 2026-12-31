@@ -8,8 +8,12 @@ export async function AtalhoGrupo() {
   await connection();
   if (!bancoConfigurado()) return null;
   return (
-    <Link href="/grupo" className="botao botao-linha">
-      <FaUserGroup aria-hidden="true" /> Escolher em grupo
+    <Link href="/grupo" className="botao botao-linha max-sm:px-3 max-sm:text-sm">
+      <FaUserGroup className="max-[21rem]:hidden" aria-hidden="true" />
+      <span>
+        <span className="max-sm:sr-only">Escolher </span>
+        <span className="inline-block max-sm:first-letter:uppercase">em grupo</span>
+      </span>
     </Link>
   );
 }
