@@ -72,14 +72,15 @@ function Modo({
   return (
     <li>
       <Link href={href} className="group flex h-full flex-col rounded-3xl" aria-label={nome}>
-        <span className="flex h-9 shrink-0" aria-hidden="true">
-          <span className={`w-20 rounded-tl-3xl ${aba}`} />
-          <RampaAba className={`-ml-px h-9 w-10 shrink-0 ${rampa}`} />
+        <span className="flex h-11 shrink-0" aria-hidden="true">
+          <span className={`flex w-20 items-end rounded-tl-3xl pl-5 sm:w-24 sm:pl-7 ${aba}`}>
+            <Icone className="size-7 sm:size-8" />
+          </span>
+          <RampaAba className={`-ml-px h-11 w-12 shrink-0 ${rampa}`} />
         </span>
         <span
-          className={`-mt-px flex flex-1 items-center gap-5 rounded-3xl rounded-tl-none px-5 pt-3 pb-5 sm:p-7 lg:flex-col lg:items-start ${aba}`}
+          className={`-mt-px flex flex-1 items-center gap-5 rounded-3xl rounded-tl-none px-5 pt-4 pb-5 sm:p-7 lg:flex-col lg:items-start ${aba}`}
         >
-          <Icone className="size-9 shrink-0 lg:size-12" aria-hidden="true" />
           <span className="flex-1">
             <span className="titulo block text-3xl group-hover:underline sm:text-4xl">{nome}</span>
             <span className="mt-1.5 block sm:text-lg">{children}</span>
