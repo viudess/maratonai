@@ -226,8 +226,9 @@ test("no celular, a carta e os três botões cabem na tela, sem rolar", async ({
   await page.goto("/descobrir");
   await expect(carta(page)).toBeVisible();
   await cabe();
-  // Sobra espaço para ler: pelo menos seis linhas de sinopse.
-  expect((await carta(page).getByLabel("Sinopse").boundingBox())!.height).toBeGreaterThan(6 * 24);
+  // A sinopse de cinco linhas aparece inteira, sem precisar rolar dentro da carta.
+  const sinopse = carta(page).getByLabel("Sinopse");
+  expect(await sinopse.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
 
   await page.goto("/grupo");
   await page.getByLabel("Como o grupo te chama?").fill("Ana");
