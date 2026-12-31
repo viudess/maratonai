@@ -11,12 +11,15 @@ export function Fileira({
   titulos,
   extra,
   motivos,
+  motivoGeral,
 }: {
   nome: string;
   titulos: Titulo[];
   extra?: ReactNode;
   /** Por que cada título está aqui, pela referência dele. */
   motivos?: Record<string, string>;
+  /** No celular, substitui os motivos: os cartões são estreitos demais para eles. */
+  motivoGeral?: string;
 }) {
   const lista = useRef<HTMLUListElement>(null);
   const [{ pagina, paginas }, setPosicao] = useState({ pagina: 0, paginas: 1 });
@@ -56,7 +59,7 @@ export function Fileira({
 
   return (
     <section aria-label={nome}>
-      <div className="mb-3 flex items-end sm:mb-4 justify-between gap-4">
+      <div className={`flex items-end justify-between gap-4 sm:mb-4 ${motivoGeral ? "mb-1" : "mb-3"}`}>
         <h2 className="titulo text-2xl sm:text-3xl">{nome}</h2>
         <div className="flex shrink-0 items-center gap-5">
           {extra}
@@ -76,6 +79,7 @@ export function Fileira({
           )}
         </div>
       </div>
+      {motivoGeral && <p className="mb-3 text-sm text-lilas sm:hidden">{motivoGeral}</p>}
       <div className="relative">
         <ul ref={lista} className="fileira">
           {titulos.map((t) => (

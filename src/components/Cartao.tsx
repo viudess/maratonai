@@ -61,7 +61,7 @@ export function Cartao({ titulo, prioridade, compacto, motivo }: Props) {
           </span>
         ) : null}
       </p>
-      {motivo && <p className="mt-1 line-clamp-2 text-sm text-lilas">{motivo}</p>}
+      {motivo && <p className="mt-1 line-clamp-4 text-sm text-lilas max-sm:hidden">{motivo}</p>}
     </Link>
   );
 }

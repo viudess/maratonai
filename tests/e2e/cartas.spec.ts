@@ -91,7 +91,7 @@ test("o atalho mostra onde ver a comparação", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Ver comparação/ })).toHaveCount(0);
 });
 
-test("notas altas criam a lista Para você, com o motivo", async ({ page }) => {
+test("notas altas criam a lista Para você, com o motivo", async ({ page, isMobile }) => {
   await page.goto("/");
   await expect(page.getByRole("region", { name: "Em alta nesta semana" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Para você" })).toHaveCount(0);
@@ -100,7 +100,13 @@ test("notas altas criam a lista Para você, com o motivo", async ({ page }) => {
   await page.getByRole("button", { name: "5 de 5" }).click();
   await page.goto("/");
   const lista = page.getByRole("region", { name: "Para você" });
-  await expect(lista.getByText("Porque você gostou de Risada Geral").first()).toBeVisible();
+  const motivo = lista.getByText("Porque você gostou de Risada Geral").filter({ visible: true });
+  await expect(motivo.first()).toBeVisible();
+  if (isMobile) {
+    // Uma vez só, por inteiro, no alto da lista.
+    await expect(motivo).toHaveCount(1);
+    expect(await motivo.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
+  }
   await expect(lista.getByRole("heading", { name: "Risada Geral" })).toHaveCount(0);
   // Sem streaming no Brasil, não é indicado.
   await expect(lista.getByRole("heading", { name: "Sem Streaming" })).toHaveCount(0);

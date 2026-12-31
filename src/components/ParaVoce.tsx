@@ -1,6 +1,6 @@
 "use client";
 
-import type { Indicacao } from "@/lib/domain/para-voce";
+import { motivoDe, motivoGeral, type Indicacao } from "@/lib/domain/para-voce";
 import { refDe } from "@/lib/domain/types";
 import { decididos, type Estado, type ItemLista } from "@/lib/store/estado";
 import { useApi } from "@/lib/store/usar-api";
@@ -33,7 +33,8 @@ export function ParaVoce() {
     <Fileira
       nome="Para você"
       titulos={novas.map((i) => i.titulo)}
-      motivos={Object.fromEntries(novas.map((i) => [refDe(i.titulo), i.motivo]))}
+      motivos={Object.fromEntries(novas.map((i) => [refDe(i.titulo), motivoDe(i.por)]))}
+      motivoGeral={motivoGeral(novas)}
     />
   );
 }

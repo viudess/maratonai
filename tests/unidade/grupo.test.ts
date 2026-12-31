@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { juntarNomes, montarGrupo } from "@/lib/domain/grupo";
 import { diaDe, porcento, somar, ultimosDias } from "@/lib/domain/metricas";
-import { indicar } from "@/lib/domain/para-voce";
+import { indicar, motivoDe, motivoGeral } from "@/lib/domain/para-voce";
 import type { Titulo } from "@/lib/domain/types";
 import { alternarDuvida, decidir, decididos, desfazer, VAZIO } from "@/lib/store/estado";
 
@@ -81,7 +81,15 @@ describe("para você", () => {
       [{ nome: "Z", parecidos: [t(3, 8)] }],
     );
     expect(lista.map((i) => i.titulo.id)).toEqual([2, 1, 3]);
-    expect(lista[0].motivo).toBe("Porque você gostou de X e Y");
+    expect(motivoDe(lista[0].por)).toBe("Porque você gostou de X e Y");
+  });
+
+  it("o motivo da lista cita cada favorito uma vez", () => {
+    const de = (...por: string[]) => ({ titulo: t(1), por });
+    expect(motivoGeral([de("X"), de("X")])).toBe("Porque você gostou de X");
+    expect(motivoGeral([de("X", "Y"), de("Y")])).toBe("Porque você gostou de X e Y");
+    expect(motivoGeral([de("X", "Y"), de("Z")])).toBe("Porque você gostou de X, Y e mais 1 título");
+    expect(motivoGeral([de("X", "Y", "Z", "W")])).toBe("Porque você gostou de X, Y e mais 2 títulos");
   });
 });
 
