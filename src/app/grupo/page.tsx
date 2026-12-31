@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function PaginaGrupo() {
   return (
-    <div className="miolo pt-10">
+    <div className="miolo pt-5 lg:pt-10">
       <Suspense fallback={<Carregando texto="Carregando…" />}>
         <Conteudo />
       </Suspense>

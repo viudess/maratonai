@@ -89,6 +89,49 @@
   }
 }
 
+/* Ações do título: em fila de botões; no celular, ícones com o nome embaixo, como nos streamings. */
+@utility acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  @media (max-width: 39.99rem) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr));
+    align-items: start;
+    gap: 0.25rem;
+    & > .botao {
+      flex-direction: column;
+      gap: 0.4rem;
+      min-height: 3.75rem;
+      padding: 0.5rem 0.1rem;
+      border: 0;
+      background: none;
+      font-size: 0.8rem;
+      line-height: 1.15;
+      & > svg {
+        width: 1.35rem;
+        height: 1.35rem;
+      }
+    }
+    & > .botao[aria-pressed="true"] {
+      background: none;
+      color: var(--color-verde);
+    }
+  }
+}
+
+@utility acoes-nota {
+  @media (max-width: 39.99rem) {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: space-between;
+    border-block: 1px solid var(--color-linha);
+    padding: 0.35rem 0.25rem;
+  }
+}
+
 @utility campo {
   min-height: 2.75rem;
   width: 100%;
@@ -128,6 +171,12 @@
   }
   /* Só o primeiro cartão de cada página serve de parada. */
   @media (max-width: 39.99rem) {
+    .fileira {
+      /* Vai até a beirada da tela e mostra um pedaço do próximo: dá para ver que tem mais. */
+      margin-right: -1rem;
+      column-gap: 0.625rem;
+      grid-auto-columns: calc((100% - 1.875rem) / 3.35);
+    }
     .fileira > :nth-child(3n + 1) {
       scroll-snap-align: start;
     }
@@ -210,6 +259,11 @@
     flex: 0 1 12rem;
     height: 2.75rem;
   }
+  @media (max-width: 22.4rem) {
+    .fichario-aba[aria-selected="false"] {
+      flex-basis: 1.1rem;
+    }
+  }
   .fichario-aba[aria-selected="false"]:hover {
     height: 2.6rem;
   }
@@ -250,7 +304,7 @@
     position: relative;
     grid-area: 1 / 1;
     min-width: 0;
-    min-height: 27rem;
+    min-height: 23rem;
     overflow: hidden;
     border-radius: 0 1.5rem 1.5rem;
     background: var(--pasta);
@@ -269,7 +323,7 @@
   .ficha {
     display: grid;
     height: 100%;
-    grid-template-rows: minmax(11rem, 1fr) auto;
+    grid-template-rows: minmax(12rem, 1fr) auto;
   }
   .ficha-imagem {
     position: relative;
@@ -283,7 +337,7 @@
   }
   .ficha-texto {
     position: relative;
-    padding: 0.5rem 1.25rem 1.5rem;
+    padding: 0 1.25rem 1.25rem;
   }
 
   @media (min-width: 64rem) {
@@ -304,6 +358,9 @@
     }
     .fichario-gaveta {
       padding-right: 1.25rem;
+    }
+    .fichario-pasta {
+      min-height: 27rem;
     }
     .ficha {
       align-items: center;

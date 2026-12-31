@@ -5,20 +5,23 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import {
   FaBookmark,
+  FaHouse,
   FaMagnifyingGlass,
-  FaScaleBalanced,
   FaTv,
   FaWandMagicSparkles,
 } from "react-icons/fa6";
 import { BarraComparacao } from "./BarraComparacao";
+import { BotaoVoltar } from "./BotaoVoltar";
 import { Marca } from "./Marca";
 
 const LINKS = [
+  { href: "/", nome: "Início", curto: "Início", Icone: FaHouse },
   { href: "/escolher", nome: "Me ajuda a escolher", curto: "Escolher", Icone: FaWandMagicSparkles },
   { href: "/buscar", nome: "Buscar", curto: "Buscar", Icone: FaMagnifyingGlass },
-  { href: "/minha-lista", nome: "Minha lista", curto: "Lista", Icone: FaBookmark },
+  { href: "/minha-lista", nome: "Minha lista", curto: "Minha lista", Icone: FaBookmark },
   { href: "/meus-streamings", nome: "Meus streamings", curto: "Streamings", Icone: FaTv },
-  { href: "/vale-a-pena", nome: "Vale a pena assinar?", curto: "Assinar?", Icone: FaScaleBalanced },
+  // No celular, fica em uma aba dentro de "Streamings".
+  { href: "/vale-a-pena", nome: "Vale a pena assinar?" },
 ];
 
 /** O questionário, a seleção e o grupo ficam dentro de "Escolher". */
@@ -29,6 +32,11 @@ const marcar = (caminho: string | null, href: string) =>
     : href === "/escolher" && caminho && DE_ESCOLHER.test(caminho)
       ? "true"
       : undefined;
+/** No celular, ordem dos aplicativos de streaming: início e busca primeiro. */
+const NO_CELULAR = ["/", "/buscar", "/escolher", "/minha-lista", "/meus-streamings"].flatMap((href) => {
+  const link = LINKS.find((l) => l.href === href);
+  return link?.Icone ? [link] : [];
+});
 
 /** Nestas páginas a comparação já está à mão, e a barra cobriria os botões. */
 const SEM_BARRA = /^\/(comparar|descobrir|grupo|filme|serie)(\/|$)/;
@@ -46,7 +54,8 @@ function Navegacao({ caminho }: { caminho: string | null }) {
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-linha/60 bg-fundo/95">
-        <div className="miolo flex h-16 items-center justify-between gap-6">
+        <div className="miolo flex h-14 items-center gap-1 lg:h-16 lg:justify-between lg:gap-6">
+          {caminho && <BotaoVoltar caminho={caminho} />}
           <Link href="/" aria-label="Maratonaí, página inicial" className="rounded-lg">
             <Marca />
           </Link>
@@ -72,12 +81,16 @@ function Navegacao({ caminho }: { caminho: string | null }) {
         className="fixed inset-x-0 bottom-0 z-20 border-t border-linha bg-fundo pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <ul className="grid grid-cols-5">
-          {LINKS.map(({ href, curto, Icone }) => (
+          {NO_CELULAR.map(({ href, curto, Icone }) => (
             <li key={href}>
               <Link
                 href={href}
-                aria-current={marcar(caminho, href)}
-                className="flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-suave aria-[current]:text-verde"
+                aria-current={
+                  caminho === "/vale-a-pena" && href === "/meus-streamings"
+                    ? "true"
+                    : marcar(caminho, href)
+                }
+                className="flex h-16 flex-col items-center justify-center gap-1 whitespace-nowrap text-[0.6875rem] font-medium text-suave xs:text-xs aria-[current]:text-verde"
               >
                 <Icone className="size-5" aria-hidden="true" />
                 {curto}

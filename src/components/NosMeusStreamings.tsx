@@ -16,9 +16,17 @@ export function NosMeusStreamings() {
     minhas?.length ? `/api/incluidos?plataformas=${paramPlataformas(minhas)}` : null,
   );
 
-  if (!minhas) return null;
-  if (minhas.length === 0) {
-    return (
+  if (!minhas?.length) return null;
+  if (consulta.situacao === "carregando") return <FileiraCarregando />;
+  // A página tem outras fileiras: uma falha aqui não precisa interromper a visita.
+  if (consulta.situacao === "erro") return null;
+  return <Fileira nome="Nos seus streamings" titulos={consulta.dados} />;
+}
+
+/** Fica no fim do início: antes de pedir algo, o site mostra o que tem. */
+export function ConviteStreamings() {
+  if (useEstado()?.plataformas.length !== 0) return null;
+  return (
       <div className="flex flex-col gap-4 rounded-3xl border-2 border-linha p-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-xl">
           <strong className="titulo block text-2xl">Quais streamings você assina?</strong>
@@ -30,10 +38,5 @@ export function NosMeusStreamings() {
           Marcar meus streamings
         </Link>
       </div>
-    );
-  }
-  if (consulta.situacao === "carregando") return <FileiraCarregando />;
-  // A página tem outras fileiras: uma falha aqui não precisa interromper a visita.
-  if (consulta.situacao === "erro") return null;
-  return <Fileira nome="Nos seus streamings" titulos={consulta.dados} />;
+  );
 }

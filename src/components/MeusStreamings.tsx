@@ -11,7 +11,7 @@ import { Carregando, FalhaDeConexao } from "./Aviso";
 import { LogoPlataforma } from "./LogoPlataforma";
 
 const PRIMEIRAS = 18;
-const PRIMEIRAS_NO_CELULAR = 10;
+const PRIMEIRAS_NO_CELULAR = 12;
 
 const normalizar = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -50,7 +50,7 @@ export function MeusStreamings() {
           {plural(minhas.size, "marcado", "marcados")}
         </p>
       </div>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
         {visiveis.map((p, i) => {
           const ativa = minhas.has(p.chave);
           return (
@@ -59,11 +59,18 @@ export function MeusStreamings() {
                 type="button"
                 aria-pressed={ativa}
                 onClick={() => atualizar((e) => alternarPlataforma(e, p.chave))}
-                className="flex h-full w-full items-center gap-4 rounded-2xl border-2 border-transparent bg-painel p-3 text-left hover:border-linha aria-pressed:border-verde"
+                className="relative flex h-full w-full items-center gap-4 rounded-2xl border-2 border-transparent bg-painel p-3 text-left hover:border-linha aria-pressed:border-verde max-sm:flex-col max-sm:gap-2 max-sm:px-1.5 max-sm:text-center"
               >
-                <LogoPlataforma plataforma={p} className="size-12" />
-                <span className="flex-1 font-semibold leading-tight">{p.nome}</span>
-                {ativa && <FaCheck className="mr-2 text-verde" aria-hidden="true" />}
+                <LogoPlataforma plataforma={p} className="size-14 sm:size-12" />
+                <span className="flex-1 font-semibold leading-tight max-sm:line-clamp-2 max-sm:text-sm">{p.nome}</span>
+                {ativa && (
+                  <span
+                    className="mr-2 grid place-items-center text-verde max-sm:absolute max-sm:right-1.5 max-sm:top-1.5 max-sm:mr-0 max-sm:size-6 max-sm:rounded-full max-sm:bg-verde max-sm:text-xs max-sm:text-[#04150c]"
+                    aria-hidden="true"
+                  >
+                    <FaCheck />
+                  </span>
+                )}
               </button>
             </li>
           );

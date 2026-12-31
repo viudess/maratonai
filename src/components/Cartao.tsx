@@ -48,8 +48,8 @@ export function Cartao({ titulo, prioridade, compacto, motivo }: Props) {
       <div className="relative after:absolute after:inset-0 after:rounded-2xl after:ring-verde after:transition-shadow after:ring-inset group-hover:after:ring-4 group-focus-visible:after:ring-4">
         <Poster titulo={titulo} sizes="(min-width: 64rem) 12rem, 40vw" prioridade={prioridade} />
       </div>
-      <h3 className="mt-2.5 line-clamp-2 font-semibold leading-snug">{titulo.nome}</h3>
-      <p className="mt-0.5 flex items-center justify-between text-sm text-suave">
+      <h3 className={`mt-2 line-clamp-2 font-semibold leading-snug sm:mt-2.5 ${compacto ? "max-sm:block max-sm:truncate max-sm:text-sm" : ""}`}>{titulo.nome}</h3>
+      <p className="mt-0.5 flex items-center justify-between text-xs text-suave sm:text-sm">
         <span>
           {titulo.tipo === "filme" ? "Filme" : "Série"}
           {titulo.ano && <span className={compacto ? "max-sm:hidden" : ""}>, {titulo.ano}</span>}
@@ -68,10 +68,10 @@ export function Cartao({ titulo, prioridade, compacto, motivo }: Props) {
 
 export function Grade({ titulos }: { titulos: Titulo[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-7 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+    <ul className="grid grid-cols-3 gap-x-2.5 gap-y-5 sm:gap-x-4 sm:gap-y-7 md:grid-cols-4 lg:grid-cols-6">
       {titulos.map((t, i) => (
         <li key={refDe(t)}>
-          <Cartao titulo={t} prioridade={i < 6} />
+          <Cartao titulo={t} prioridade={i < 6} compacto />
         </li>
       ))}
     </ul>

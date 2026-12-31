@@ -14,7 +14,7 @@ export default function PaginaDescobrir() {
     <div className="miolo pt-4 lg:pt-10">
       <div className="mx-auto mb-4 flex max-w-248 items-center justify-between gap-3">
         <div>
-          <h1 className="titulo text-4xl sm:text-5xl">Seleção</h1>
+          <h1 className="titulo text-4xl sm:text-3xl sm:text-5xl">Seleção</h1>
           <p className="mt-1 text-suave max-sm:sr-only">
             Arraste: direita guarda, esquerda passa, para cima compara.
           </p>

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function PaginaEscolher({ searchParams }: PageProps<"/escolher">) {
   return (
-    <div className="miolo pt-10">
+    <div className="miolo pt-5 lg:pt-10">
       <Suspense fallback={<Carregando texto="Carregando…" />}>
         {/* Quem já escolheu um humor no início vai direto para as perguntas. */}
         {searchParams.then(({ humor, modo }) =>

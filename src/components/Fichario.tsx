@@ -14,12 +14,13 @@ import { FaChevronLeft, FaChevronRight, FaPause, FaPlay, FaStar } from "react-ic
 import type { CorPasta } from "@/lib/domain/cor";
 import { nota } from "@/lib/domain/formato";
 import { caminhoDe, type Plataforma, type Titulo } from "@/lib/domain/types";
+import { GuardarNaLista } from "./AcoesTitulo";
 import { Imagem } from "./Imagem";
 import { LogoPlataforma } from "./LogoPlataforma";
 import { RampaAba } from "./Pasta";
 
 export interface Destaque {
-  titulo: Pick<Titulo, "tipo" | "id" | "nome" | "ano" | "fundo" | "sinopse" | "nota">;
+  titulo: Pick<Titulo, "tipo" | "id" | "nome" | "ano" | "poster" | "fundo" | "sinopse" | "nota">;
   onde: Plataforma[];
   /** Cor predominante da imagem, ou null se não deu para descobrir. */
   cor: CorPasta | null;
@@ -94,7 +95,7 @@ export function Fichario({ convite, destaques }: { convite: ReactNode; destaques
   }
 
   const cores = [ROXO, ...destaques.map((d) => d.cor ?? VERDE)];
-  const nomes = ["Me ajuda a escolher", ...destaques.map((d) => d.titulo.nome)];
+  const nomes = ["Escolher", ...destaques.map((d) => d.titulo.nome)];
 
   return (
     <section
@@ -178,7 +179,7 @@ export function Fichario({ convite, destaques }: { convite: ReactNode; destaques
       </div>
 
       {total > 1 && (
-        <div className="mt-3 flex items-center justify-end gap-2 pr-3 sm:pr-5">
+        <div className="mt-1 flex items-center justify-end sm:mt-3 gap-2 pr-3 sm:pr-5">
           <Controle nome="Pasta anterior" aoClicar={() => escolher(() => passar(-1))}>
             <FaChevronLeft />
           </Controle>
@@ -250,10 +251,10 @@ function Ficha({
             </span>
           )}
         </p>
-        <h2 className="titulo mt-2 line-clamp-3 pb-1 text-4xl sm:text-6xl">{t.nome}</h2>
-        {t.sinopse && <p className="mt-3 line-clamp-3 max-w-lg">{t.sinopse}</p>}
+        <h2 className="titulo mt-2 line-clamp-3 pb-1 text-4xl max-sm:line-clamp-2 sm:text-6xl">{t.nome}</h2>
+        {t.sinopse && <p className="mt-3 line-clamp-3 max-w-lg max-sm:hidden">{t.sinopse}</p>}
         {onde.length > 0 && (
-          <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2" aria-label="Onde assistir">
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 sm:mt-5" aria-label="Onde assistir">
             {onde.map((p) => (
               <li key={p.chave} className="flex items-center gap-2 font-semibold">
                 <LogoPlataforma plataforma={p} className="size-8" />
@@ -262,10 +263,13 @@ function Ficha({
             ))}
           </ul>
         )}
-        <Link href={caminhoDe(t)} className="botao ficha-botao mt-6">
+        <div className="mt-4 flex flex-wrap gap-2.5 sm:mt-6">
+        <Link href={caminhoDe(t)} className="botao ficha-botao">
           {onde.length > 0 ? "Ver onde assistir" : "Ver detalhes"}
           <span className="sr-only"> {t.nome}</span>
         </Link>
+        <GuardarNaLista titulo={t} />
+        </div>
       </div>
     </div>
   );

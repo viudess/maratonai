@@ -1,5 +1,7 @@
 "use client";
 
+import { FaChevronDown } from "react-icons/fa6";
+import { incluidas } from "@/lib/domain/plataformas";
 import type { Disponibilidade, Plataforma } from "@/lib/domain/types";
 import { medir } from "@/lib/medir";
 import { useEstado } from "@/lib/store/usar-estado";
@@ -21,6 +23,7 @@ export function OndeAssistir({ onde }: { onde: Disponibilidade }) {
   const grupos = GRUPOS.filter((g) => onde[g.chave].length > 0);
 
   return (
+    <div id="onde">
     <Pasta aba="Onde assistir no Brasil" cor="verde">
       <MedirOnde />
       {grupos.length === 0 ? (
@@ -54,6 +57,42 @@ export function OndeAssistir({ onde }: { onde: Disponibilidade }) {
         </>
       )}
     </Pasta>
+    </div>
+  );
+}
+
+/** No celular, a resposta principal logo abaixo do nome; tocar leva à lista completa. */
+export function OndeResumo({ onde }: { onde: Disponibilidade }) {
+  const minhas = useEstado()?.plataformas ?? [];
+  const incluidos = minhasPrimeiro(incluidas(onde), minhas);
+  const [primeira] = incluidos;
+  const pago = onde.aluguel.length + onde.compra.length > 0;
+  return (
+    <a href="#onde" className="flex min-h-14 items-center gap-3 rounded-2xl bg-roxo p-2.5 text-white">
+      {primeira ? (
+        <>
+          <span className="flex shrink-0 -space-x-3">
+            {incluidos.slice(0, 3).map((p) => (
+              <LogoPlataforma key={p.chave} plataforma={p} className="size-10 ring-2 ring-roxo" />
+            ))}
+          </span>
+          <span className="flex-1 leading-tight">
+            <span className="block text-sm">
+              {minhas.includes(primeira.chave) ? "Você já assina" : "Disponível em"}
+            </span>
+            <strong>
+              {primeira.nome}
+              {incluidos.length > 1 && ` e mais ${incluidos.length - 1}`}
+            </strong>
+          </span>
+        </>
+      ) : (
+        <strong className="flex-1 pl-2">
+          {pago ? "Só para alugar ou comprar" : "Ainda em nenhum streaming"}
+        </strong>
+      )}
+      <FaChevronDown className="mr-2 shrink-0" aria-hidden="true" />
+    </a>
   );
 }
 

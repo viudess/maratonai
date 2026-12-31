@@ -14,9 +14,9 @@ const Secao = ({ titulo, children }: { titulo: string; children: React.ReactNode
 
 export default function PaginaSobre() {
   return (
-    <div className="miolo pt-10">
+    <div className="miolo pt-5 lg:pt-10">
       <div className="max-w-prose space-y-10 [&_a]:text-lilas [&_a]:underline">
-        <h1 className="titulo text-5xl">Sobre o Maratonaí</h1>
+        <h1 className="titulo text-3xl sm:text-5xl">Sobre o Maratonaí</h1>
         <Secao titulo="Que problema ele resolve">
           <p>
             Com tantos streamings, escolher o que ver demora, e descobrir onde está demora mais

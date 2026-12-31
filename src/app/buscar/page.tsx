@@ -18,8 +18,8 @@ export const metadata: Metadata = {
 
 export default function PaginaBusca({ searchParams }: PageProps<"/buscar">) {
   return (
-    <div className="miolo pt-10">
-      <h1 className="titulo mb-6 text-5xl">Buscar filmes e séries</h1>
+    <div className="miolo pt-5 lg:pt-10">
+      <h1 className="titulo mb-4 sm:mb-6 text-3xl sm:text-5xl">Buscar filmes e séries</h1>
       <Suspense fallback={<p role="status" className="text-suave">Buscando…</p>}>
         <Catalogo
           conteudo={async () => <Resultado busca={lerBusca(await searchParams)} />}
@@ -36,7 +36,7 @@ async function Resultado({ busca }: { busca: Busca }) {
       {/* A chave recria o formulário quando a navegação muda os filtros. */}
       <FormularioBusca key={urlBusca(busca)} busca={busca} plataformas={catalogo.map(semIds)} />
       <h2 className="sr-only">Resultados</h2>
-      <div className="mt-8">
+      <div className="mt-5 sm:mt-8">
         {resultado.itens.length > 0 ? (
           <Grade titulos={resultado.itens} />
         ) : (
