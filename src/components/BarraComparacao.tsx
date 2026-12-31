@@ -4,6 +4,20 @@ import Link from "next/link";
 import { FaCodeCompare } from "react-icons/fa6";
 import { useEstado } from "@/lib/store/usar-estado";
 
+/** Na página do título, o atalho fica junto do botão "Comparar", sem cobrir nada. */
+export function LinkComparacao() {
+  const quantos = useEstado()?.duvida.length ?? 0;
+  if (quantos === 0) return null;
+  return (
+    <Link
+      href="/comparar"
+      className="flex min-h-11 w-fit items-center gap-2 font-semibold text-verde hover:underline"
+    >
+      <FaCodeCompare aria-hidden="true" /> Ver comparação ({quantos})
+    </Link>
+  );
+}
+
 /** Atalho para quem tocou em "Comparar" saber onde ver o resultado. */
 export function BarraComparacao() {
   const quantos = useEstado()?.duvida.length ?? 0;

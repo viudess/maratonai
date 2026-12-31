@@ -84,7 +84,7 @@ const detalhe = (t) => {
     ...base,
     genres: genre_ids.map((id) => ({ id, name: NOMES[id] ?? "Outro" })),
     credits: {
-      cast: ["Ana Prado", "Beto Lima", "Cida Reis", "Davi Nunes"].map((name, i) => ({
+      cast: ["Ana Prado", "Beto Lima", "Cida Reis", "Davi Nunes", "Eva Rocha", "Fábio Sá"].map((name, i) => ({
         id: i + 1, name, character: `Personagem ${i + 1}`, profile_path: null,
       })),
       crew: [{ name: "Elza Moura", job: "Director" }],

@@ -6,12 +6,14 @@ import { duracao, nota, plural } from "@/lib/domain/formato";
 import { lerRef, type TipoMidia, type TituloDetalhado } from "@/lib/domain/types";
 import { chaveConfigurada } from "@/lib/tmdb/cliente";
 import { detalhes } from "@/lib/tmdb/catalogo";
+import { LinkComparacao } from "./BarraComparacao";
 import { BotaoDuvida, BotoesLista, MinhaNota } from "./AcoesTitulo";
 import { Poster } from "./Cartao";
 import { Catalogo } from "./Catalogo";
 import { Fileira } from "./Fileira";
 import { Imagem, urlImagem } from "./Imagem";
 import { OndeAssistir } from "./OndeAssistir";
+import { ListaRetratil, TextoRetratil } from "./Retratil";
 
 const buscar = cache(async (tipo: TipoMidia, id: string) => {
   const ref = lerRef(`${tipo}-${id}`);
@@ -86,9 +88,9 @@ function Detalhes({ t }: { t: TituloDetalhado }) {
                 </span>
               </p>
             )}
-            <p className="max-w-prose text-lg leading-relaxed">
+            <TextoRetratil assunto="sinopse" className="text-lg leading-relaxed">
               {t.sinopse || "Ainda não há sinopse em português."}
-            </p>
+            </TextoRetratil>
             {t.autoria.length > 0 && (
               <p className="text-suave">
                 {t.tipo === "filme" ? "Direção" : "Criação"}:{" "}
@@ -110,6 +112,7 @@ function Detalhes({ t }: { t: TituloDetalhado }) {
               <BotaoDuvida titulo={resumo} />
               <MinhaNota titulo={resumo} />
             </div>
+            <LinkComparacao />
           </div>
         </div>
 
@@ -118,7 +121,7 @@ function Detalhes({ t }: { t: TituloDetalhado }) {
         {t.temporadas.length > 0 && (
           <section>
             <h2 className="titulo mb-4 text-3xl">Temporadas</h2>
-            <ul className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+            <ListaRetratil total={t.temporadas.length} assunto="temporadas" className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
               {t.temporadas.map((s) => (
                 <li key={s.numero} className="flex justify-between gap-4 border-b border-linha py-3">
                   <span className="font-semibold">{s.nome}</span>
@@ -128,14 +131,14 @@ function Detalhes({ t }: { t: TituloDetalhado }) {
                   </span>
                 </li>
               ))}
-            </ul>
+            </ListaRetratil>
           </section>
         )}
 
         {t.elenco.length > 0 && (
           <section>
             <h2 className="titulo mb-4 text-3xl">Elenco</h2>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ListaRetratil total={t.elenco.length} assunto="elenco" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {t.elenco.map((p) => (
                 <li key={p.id} className="flex items-center gap-3">
                   <span className="size-14 shrink-0 overflow-hidden rounded-xl bg-painel-2">
@@ -149,7 +152,7 @@ function Detalhes({ t }: { t: TituloDetalhado }) {
                   </span>
                 </li>
               ))}
-            </ul>
+            </ListaRetratil>
           </section>
         )}
 

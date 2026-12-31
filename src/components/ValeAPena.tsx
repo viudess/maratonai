@@ -15,6 +15,7 @@ import { atualizar, useEstado } from "@/lib/store/usar-estado";
 import { Aviso, Carregando, FalhaDeConexao } from "./Aviso";
 import { LogoPlataforma } from "./LogoPlataforma";
 import { Pasta } from "./Pasta";
+import { ListaRetratil, TextoRetratil } from "./Retratil";
 
 const titulos = (n: number) => plural(n, "título", "títulos");
 
@@ -53,7 +54,11 @@ export function ValeAPena() {
               {r.melhorEscolha.plataforma.nome} acrescenta {titulos(r.melhorEscolha.novos.length)} da
               sua lista
             </p>
-            <p className="mt-4 max-w-prose">{listar(r.melhorEscolha.novos)}.</p>
+            <div className="mt-4">
+              <TextoRetratil assunto="títulos que ela acrescenta" sobreCor>
+                {listar(r.melhorEscolha.novos)}.
+              </TextoRetratil>
+            </div>
             {r.melhorDupla && (
               <p className="mt-4 max-w-prose">
                 Se couber mais de uma, a melhor dupla é{" "}
@@ -71,10 +76,13 @@ export function ValeAPena() {
               : "Nenhum título da sua lista está em assinatura agora"}
           </p>
         )}
-        <p className="mt-6 border-t border-white/30 pt-4">
-          Você já pode ver {r.jaCobertos.length} de {titulos(r.total)}.
-          {r.semAssinatura.length > 0 && ` Fora das assinaturas no momento: ${listar(r.semAssinatura)}.`}
-        </p>
+        <div className="mt-6 border-t border-white/30 pt-4">
+          <TextoRetratil assunto="títulos fora das assinaturas" className="sm:max-w-none" sobreCor>
+            {`Você já pode ver ${r.jaCobertos.length} de ${titulos(r.total)}.`}
+            {r.semAssinatura.length > 0 &&
+              ` Fora das assinaturas no momento: ${listar(r.semAssinatura)}.`}
+          </TextoRetratil>
+        </div>
       </Pasta>
 
       {r.linhas.length > 0 && (
@@ -84,11 +92,11 @@ export function ValeAPena() {
             Informe a mensalidade para ver quanto sai cada título. Os preços mudam com frequência,
             então confira no site de cada serviço.
           </p>
-          <ul className="space-y-3">
+          <ListaRetratil total={r.linhas.length} assunto="assinaturas" className="space-y-3">
             {r.linhas.map((l) => (
               <Linha key={l.plataforma.chave} linha={l} total={r.total} preco={estado.precos[l.plataforma.chave]} />
             ))}
-          </ul>
+          </ListaRetratil>
         </section>
       )}
 

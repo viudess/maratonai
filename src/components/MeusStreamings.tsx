@@ -11,6 +11,7 @@ import { Carregando, FalhaDeConexao } from "./Aviso";
 import { LogoPlataforma } from "./LogoPlataforma";
 
 const PRIMEIRAS = 18;
+const PRIMEIRAS_NO_CELULAR = 10;
 
 const normalizar = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -30,6 +31,8 @@ export function MeusStreamings() {
   const visiveis =
     todas || filtro ? achadas : achadas.filter((p, i) => i < PRIMEIRAS || minhas.has(p.chave));
 
+  const encurtar = !todas && !filtro;
+
   return (
     <>
       <div className="mb-5 flex flex-wrap items-center gap-4">
@@ -48,10 +51,10 @@ export function MeusStreamings() {
         </p>
       </div>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {visiveis.map((p) => {
+        {visiveis.map((p, i) => {
           const ativa = minhas.has(p.chave);
           return (
-            <li key={p.chave}>
+            <li key={p.chave} className={encurtar && i >= PRIMEIRAS_NO_CELULAR && !ativa ? "max-sm:hidden" : ""}>
               <button
                 type="button"
                 aria-pressed={ativa}
@@ -67,8 +70,12 @@ export function MeusStreamings() {
         })}
       </ul>
       {visiveis.length === 0 && <p className="text-suave">Nenhum streaming com esse nome.</p>}
-      {visiveis.length < achadas.length && (
-        <button type="button" onClick={() => setTodas(true)} className="botao botao-linha mt-6">
+      {encurtar && achadas.length > PRIMEIRAS_NO_CELULAR && (
+        <button
+          type="button"
+          onClick={() => setTodas(true)}
+          className={`botao botao-linha mt-6 ${visiveis.length < achadas.length ? "" : "sm:hidden"}`}
+        >
           Mostrar todos ({achadas.length})
         </button>
       )}

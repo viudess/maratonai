@@ -66,7 +66,7 @@ async function Numeros() {
           ["Visitas", t.visita, ""],
           ["Viram onde assistir a um título", t["onde-assistir"], porcento(t["onde-assistir"], t.visita)],
           ["Abriram os links para assistir", t["abriu-links"], porcento(t["abriu-links"], t.visita)],
-          ["Arrastaram cartas em Descobrir", t.descobrir, porcento(t.descobrir, t.visita)],
+          ["Arrastaram cartas na seleção", t.descobrir, porcento(t.descobrir, t.visita)],
         ]}
         base="das visitas"
       />

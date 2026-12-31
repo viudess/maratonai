@@ -7,6 +7,7 @@ import { Aviso } from "./Aviso";
 import { LogoPlataforma } from "./LogoPlataforma";
 import { MedirOnde } from "./Medir";
 import { Pasta } from "./Pasta";
+import { ListaRetratil } from "./Retratil";
 
 const GRUPOS = [
   { chave: "streaming", nome: "Na assinatura" },
@@ -32,11 +33,11 @@ export function OndeAssistir({ onde }: { onde: Disponibilidade }) {
             {grupos.map((g) => (
               <div key={g.chave}>
                 <h3 className="mb-3 font-bold">{g.nome}</h3>
-                <ul className="flex flex-wrap gap-2.5">
-                  {onde[g.chave].map((p) => (
+                <ListaRetratil total={onde[g.chave].length} assunto={g.nome.toLowerCase()} className="flex flex-wrap gap-2.5">
+                  {minhasPrimeiro(onde[g.chave], minhas).map((p) => (
                     <Item key={p.chave} plataforma={p} minha={g.chave === "streaming" && minhas.includes(p.chave)} />
                   ))}
-                </ul>
+                </ListaRetratil>
               </div>
             ))}
           </div>
@@ -55,6 +56,12 @@ export function OndeAssistir({ onde }: { onde: Disponibilidade }) {
     </Pasta>
   );
 }
+
+/** O que a pessoa já assina nunca pode ficar escondido no celular. */
+const minhasPrimeiro = (plataformas: Plataforma[], minhas: string[]) => [
+  ...plataformas.filter((p) => minhas.includes(p.chave)),
+  ...plataformas.filter((p) => !minhas.includes(p.chave)),
+];
 
 function Item({ plataforma, minha }: { plataforma: Plataforma; minha: boolean }) {
   return (

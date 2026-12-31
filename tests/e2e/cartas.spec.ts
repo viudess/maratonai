@@ -66,6 +66,22 @@ test("teclado, filtros e o limite de quatro na comparação", async ({ page }) =
   await expect(page.getByText("Você viu todas as cartas")).toBeVisible();
 });
 
+test("Escolher reúne o questionário, a seleção e o grupo", async ({ page }) => {
+  await page.goto("/");
+  const menu = page.getByRole("navigation", { name: "Principal" });
+  const escolher = menu.getByRole("link", { name: /escolher/i });
+  await escolher.click();
+  await page.getByRole("link", { name: "Questionário" }).click();
+  await expect(page.getByRole("heading", { name: "O que você quer sentir?" })).toBeVisible();
+
+  // Tocar de novo no menu volta para a escolha.
+  await escolher.click();
+  await expect(page.getByRole("link", { name: "Em grupo" })).toBeVisible();
+  await page.getByRole("link", { name: "Seleção" }).click();
+  await expect(carta(page)).toBeVisible();
+  await expect(escolher).toHaveAttribute("aria-current", "true");
+});
+
 test("o atalho mostra onde ver a comparação", async ({ page }) => {
   await page.goto("/filme/1");
   await page.getByRole("button", { name: "Comparar" }).click();

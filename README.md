@@ -16,7 +16,7 @@ Quem assina vários streamings perde tempo em duas etapas: decidir o que ver e d
 | Onde está? | Assinatura, grátis, aluguel e compra no Brasil, com destaque para o que ela já assina |
 | Qual assinatura vale a pena? | Quanto cada serviço acrescenta à lista dela e quanto custa por título |
 
-![Uma carta da página Descobrir, com sinopse, nota e streamings do filme](docs/descobrir.jpg)
+![Uma carta da página Seleção, com sinopse, nota e streamings do filme](docs/descobrir.jpg)
 
 Quem dá notas ao que já viu ganha uma lista "Para você", com o motivo de cada indicação. Também tem busca com filtros, página de cada título com trailer, elenco e temporadas, lista pessoal com notas, sorteio e comparação de até quatro títulos.
 

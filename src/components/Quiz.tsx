@@ -22,6 +22,7 @@ import { Aviso, Carregando, FalhaDeConexao } from "./Aviso";
 import { Poster } from "./Cartao";
 import { LogoPlataforma } from "./LogoPlataforma";
 import { Pasta } from "./Pasta";
+import { TextoRetratil } from "./Retratil";
 
 interface Opcao {
   valor: string;
@@ -220,7 +221,9 @@ function CartaoSugestao({ sugestao: { titulo: t, motivos } }: { sugestao: Sugest
         </ul>
       </div>
       <div className="col-span-2 sm:col-span-1">
-        <p className="line-clamp-3 max-w-prose text-suave">{t.sinopse}</p>
+        <TextoRetratil assunto={`sinopse de ${t.nome}`} className="text-suave sm:line-clamp-3">
+          {t.sinopse}
+        </TextoRetratil>
         <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2" aria-label="Onde assistir">
           {incluidas(t.disponibilidade).slice(0, 4).map((p) => (
             <li key={p.chave} className="flex items-center gap-2">

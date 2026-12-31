@@ -2,7 +2,7 @@
 
 import Form from "next/form";
 import { useState, type ReactNode } from "react";
-import { FaMagnifyingGlass } from "react-icons/fa6";
+import { FaChevronDown, FaMagnifyingGlass } from "react-icons/fa6";
 import {
   CLASSIFICACOES,
   DURACOES,
@@ -20,6 +20,8 @@ export function FormularioBusca({ busca, plataformas }: { busca: Busca; platafor
   const [texto, setTexto] = useState(busca.texto);
   const porNome = texto.trim() !== "";
   const ativos = [busca.genero, busca.nota, busca.duracao, busca.classificacao, busca.plataforma].some(Boolean);
+  const quantos = [busca.tipo, busca.ano, busca.genero, busca.nota, busca.duracao, busca.classificacao, busca.plataforma].filter(Boolean).length;
+  const [aberto, setAberto] = useState(false);
 
   return (
     <Form action="/buscar">
@@ -42,6 +44,18 @@ export function FormularioBusca({ busca, plataformas }: { busca: Busca; platafor
         </button>
       </div>
 
+      {/* No celular, os filtros ficam recolhidos para os resultados aparecerem logo. */}
+      <button
+        type="button"
+        aria-expanded={aberto}
+        aria-controls="filtros"
+        onClick={() => setAberto((a) => !a)}
+        className="mt-2 flex min-h-11 items-center gap-2 font-semibold text-lilas hover:underline sm:hidden"
+      >
+        {aberto ? "Esconder filtros" : `Mostrar filtros${quantos ? ` (${quantos})` : ""}`}
+        <FaChevronDown className={`size-3.5 ${aberto ? "rotate-180" : ""}`} aria-hidden="true" />
+      </button>
+      <div id="filtros" className={aberto ? "" : "max-sm:hidden"}>
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         <Selecao nome="tipo" rotulo="Tipo" todos="Filmes e séries" valor={busca.tipo} opcoes={[["filme", "Filmes"], ["serie", "Séries"]]} />
         <Rotulo texto="Ano">
@@ -68,6 +82,7 @@ export function FormularioBusca({ busca, plataformas }: { busca: Busca; platafor
           {ativos ? "Atualizar filtros" : "Aplicar filtros"}
         </button>
       )}
+      </div>
     </Form>
   );
 }

@@ -54,7 +54,7 @@ const Jogos = () => (
     </div>
     <div className="flex shrink-0 flex-wrap gap-3">
       <Link href="/descobrir" className="botao botao-roxo">
-        <FaLayerGroup aria-hidden="true" /> Descobrir
+        <FaLayerGroup aria-hidden="true" /> Abrir a seleção
       </Link>
       <Suspense>
         <AtalhoGrupo />

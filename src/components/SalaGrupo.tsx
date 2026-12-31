@@ -23,6 +23,7 @@ import { Poster } from "./Cartao";
 import { CampoApelido, useEnvio } from "./CriarGrupo";
 import { LogoPlataforma } from "./LogoPlataforma";
 import { Pasta } from "./Pasta";
+import { ListaRetratil } from "./Retratil";
 
 const NOMES: Record<Voto, string> = { nao: "Passar", super: "Quero muito", sim: "Topo ver" };
 
@@ -340,7 +341,7 @@ function Placar({
   return (
     <section aria-label={titulo} className="mx-auto mt-10 max-w-248">
       <h2 className="titulo mb-4 text-3xl">{titulo}</h2>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ListaRetratil total={Math.min(visiveis.length, 10)} assunto={titulo.toLowerCase()} className="grid gap-3 sm:grid-cols-2">
         {visiveis.slice(0, 10).map(({ c, gostaram, supers }) => (
           <li key={refDe(c)}>
             <Link
@@ -361,7 +362,7 @@ function Placar({
             </Link>
           </li>
         ))}
-      </ul>
+      </ListaRetratil>
     </section>
   );
 }

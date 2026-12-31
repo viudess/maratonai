@@ -29,7 +29,7 @@ test("com crianças, só sugere classificação livre ou 10 anos", async ({ requ
   for (const s of sugestoes) expect(["L", "10"]).toContain(s.titulo.classificacao);
 });
 
-test("busca por nome e por filtros", async ({ page }) => {
+test("busca por nome e por filtros", async ({ page, isMobile }) => {
   await page.goto("/buscar");
   const campo = page.getByRole("searchbox");
   await campo.fill("farol");
@@ -39,6 +39,7 @@ test("busca por nome e por filtros", async ({ page }) => {
   await expect(page.getByLabel("Gênero")).toHaveCount(0);
 
   await page.goto("/buscar");
+  if (isMobile) await page.getByRole("button", { name: "Mostrar filtros" }).click();
   await page.getByLabel("Streaming").selectOption({ label: "Globoplay" });
   await page.getByLabel("Tipo").selectOption("serie");
   await page.getByRole("button", { name: "Aplicar filtros" }).click();
@@ -180,4 +181,30 @@ test("o filme apontado ganha uma borda por cima do pôster", async ({ page, isMo
   expect(await borda()).toBe(false);
   await cartao.hover();
   await expect.poll(borda).toBe(true);
+});
+
+test("no celular, textos e listas longos abrem com um toque", async ({ page, isMobile }) => {
+  await page.goto("/filme/1");
+  const sinopse = page.getByText("O Último Farol acompanha pessoas");
+  const elenco = page.getByRole("listitem").filter({ hasText: /Personagem \d/ });
+  const mais = page.getByRole("button", { name: /^Mostrar mais/ });
+  await expect(sinopse).toBeVisible();
+  await expect(elenco).toHaveCount(isMobile ? 4 : 6);
+  if (!isMobile) return expect(mais).toHaveCount(0);
+
+  const altura = async () => (await sinopse.boundingBox())!.height;
+  const fechada = await altura();
+  await page.getByRole("button", { name: "Mostrar mais (sinopse)" }).click();
+  expect(await altura()).toBeGreaterThan(fechada);
+  await page.getByRole("button", { name: "Mostrar menos (sinopse)" }).click();
+  expect(await altura()).toBe(fechada);
+
+  await page.getByRole("button", { name: "Mostrar mais 2 (elenco)" }).click();
+  await expect(elenco).toHaveCount(6);
+
+  // Na busca, os resultados vêm antes dos filtros.
+  await page.goto("/buscar?tipo=filme");
+  await expect(page.getByLabel("Gênero")).toBeHidden();
+  await page.getByRole("button", { name: "Mostrar filtros (1)" }).click();
+  await expect(page.getByLabel("Gênero")).toBeVisible();
 });

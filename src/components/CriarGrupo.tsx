@@ -92,7 +92,7 @@ export function CriarGrupo() {
         <div className="mt-8 border-t border-white/25 pt-5">
           <h2 className="font-bold">Seus grupos</h2>
           <ul>
-            {estado.grupos.map((g) => (
+            {estado.grupos.slice(0, 4).map((g) => (
               <li key={g.codigo}>
                 <Link href={`/grupo/${g.codigo}`} className="inline-flex min-h-11 items-center underline">
                   Grupo de{" "}
