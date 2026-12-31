@@ -1,6 +1,6 @@
 "use client";
 
-import { FaCheck, FaPlus, FaRegStar, FaStar } from "react-icons/fa6";
+import { FaCheck, FaCodeCompare, FaPlus, FaRegStar, FaStar } from "react-icons/fa6";
 import { refDe } from "@/lib/domain/types";
 import {
   acharNaLista,
@@ -37,6 +37,24 @@ export function BotoesLista({ titulo }: { titulo: ResumoTitulo }) {
   );
 }
 
+/** Botão do carrossel, na cor da pasta. */
+export function GuardarNaLista({ titulo }: { titulo: ResumoTitulo }) {
+  const estado = useEstado();
+  const guardado = Boolean(estado && acharNaLista(estado, titulo)?.situacao === "quero");
+  return (
+    <button
+      type="button"
+      aria-pressed={guardado}
+      disabled={!estado}
+      onClick={() => atualizar((e) => marcar(e, titulo, "quero", Date.now()))}
+      className="botao border-[1.5px] border-current"
+    >
+      {guardado ? <FaCheck aria-hidden="true" /> : <FaPlus aria-hidden="true" />} Minha lista
+      <span className="sr-only">: {titulo.nome}</span>
+    </button>
+  );
+}
+
 export function BotaoDuvida({ titulo }: { titulo: ResumoTitulo }) {
   const estado = useEstado();
   const ativo = estado?.duvida.includes(refDe(titulo)) ?? false;
@@ -49,6 +67,7 @@ export function BotaoDuvida({ titulo }: { titulo: ResumoTitulo }) {
       onClick={() => atualizar((e) => alternarDuvida(e, titulo))}
       className="botao botao-linha disabled:opacity-60"
     >
+      <FaCodeCompare aria-hidden="true" />
       {ativo ? "Na comparação" : cheio ? `Comparação cheia (${MAX_DUVIDA})` : "Comparar"}
     </button>
   );

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import {
-  useEffect,
+  useLayoutEffect,
   useEffectEvent,
   useRef,
   useState,
@@ -74,7 +74,8 @@ export function Baralho({ cartas, decidir, desfazer, nomes, IconeSuper, vazio }:
     e.preventDefault();
     escolher(voto);
   });
-  useEffect(() => {
+  // Antes de a carta aparecer na tela, para nenhuma tecla se perder.
+  useLayoutEffect(() => {
     const ouvir = (e: KeyboardEvent) => aoTeclar(e);
     window.addEventListener("keydown", ouvir);
     return () => window.removeEventListener("keydown", ouvir);

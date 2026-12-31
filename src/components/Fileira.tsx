@@ -56,8 +56,8 @@ export function Fileira({
 
   return (
     <section aria-label={nome}>
-      <div className="mb-4 flex items-end justify-between gap-4">
-        <h2 className="titulo text-3xl">{nome}</h2>
+      <div className="mb-3 flex items-end sm:mb-4 justify-between gap-4">
+        <h2 className="titulo text-2xl sm:text-3xl">{nome}</h2>
         <div className="flex shrink-0 items-center gap-5">
           {extra}
           {paginas > 1 && (
@@ -101,8 +101,12 @@ export function Fileira({
   );
 }
 
-const passoDe = (el: HTMLElement) =>
-  el.clientWidth + (parseFloat(getComputedStyle(el).columnGap) || 0);
+/** Largura de uma página: tantos cartões inteiros, sem contar o que aparece na beirada. */
+function passoDe(el: HTMLElement) {
+  const estilo = getComputedStyle(el);
+  const cartao = el.firstElementChild?.getBoundingClientRect().width ?? el.clientWidth;
+  return Number(estilo.getPropertyValue("--por-pagina")) * (cartao + (parseFloat(estilo.columnGap) || 0));
+}
 
 function Seta({
   lado,

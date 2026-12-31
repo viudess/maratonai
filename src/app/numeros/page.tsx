@@ -12,8 +12,8 @@ const DIAS = 30;
 
 export default function PaginaNumeros() {
   return (
-    <div className="miolo max-w-3xl pt-10">
-      <h1 className="titulo text-5xl">Números do site</h1>
+    <div className="miolo max-w-3xl pt-5 lg:pt-10">
+      <h1 className="titulo text-3xl sm:text-5xl">Números do site</h1>
       <p className="mb-8 mt-3 max-w-prose text-suave">
         Últimos {DIAS} dias. Cada ação conta uma vez por visita, sem identificar ninguém. Quem pede
         ao navegador para não ser medido fica de fora.

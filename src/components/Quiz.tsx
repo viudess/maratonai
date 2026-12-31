@@ -98,7 +98,11 @@ export function Quiz() {
           ))}
         </ul>
       </Pasta>
-      {etapa > 0 && (
+      {etapa === 0 ? (
+        <Link href="/escolher" className="botao botao-linha mt-5">
+          <FaArrowLeft aria-hidden="true" /> Outras formas de escolher
+        </Link>
+      ) : (
         <button type="button" onClick={voltar} className="botao botao-linha mt-5">
           <FaArrowLeft aria-hidden="true" /> Pergunta anterior
         </button>
@@ -131,7 +135,7 @@ function Resultado({ respostas, recomecar }: { respostas: Respostas; recomecar: 
   return (
     <div>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <h1 className="titulo text-5xl">Para hoje, sugerimos</h1>
+        <h1 className="titulo text-3xl sm:text-5xl">Para hoje, sugerimos</h1>
         <button type="button" onClick={recomecar} className="botao botao-linha">
           Mudar respostas
         </button>

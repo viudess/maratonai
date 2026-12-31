@@ -6,9 +6,14 @@ export default function NaoEncontrada() {
     <div className="miolo pt-16">
       <Aviso titulo="Essa página não existe">
         <p>O endereço pode estar errado, ou o título saiu do catálogo.</p>
-        <Link href="/buscar" className="botao botao-roxo mt-5">
-          Buscar um título
-        </Link>
+        <div className="mt-5 flex flex-wrap justify-center gap-3 text-texto">
+          <Link href="/" className="botao botao-roxo">
+            Ir para o início
+          </Link>
+          <Link href="/buscar" className="botao botao-linha">
+            Buscar um título
+          </Link>
+        </div>
       </Aviso>
     </div>
   );

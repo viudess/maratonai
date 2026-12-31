@@ -3,11 +3,12 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { FaArrowRight, FaLayerGroup } from "react-icons/fa6";
 import { AtalhoGrupo } from "@/components/AtalhoGrupo";
+import { Atalhos } from "@/components/Atalhos";
 import { FileiraCarregando } from "@/components/Cartao";
 import { Catalogo } from "@/components/Catalogo";
 import { Fichario, type Destaque } from "@/components/Fichario";
 import { Fileira } from "@/components/Fileira";
-import { NosMeusStreamings } from "@/components/NosMeusStreamings";
+import { ConviteStreamings, NosMeusStreamings } from "@/components/NosMeusStreamings";
 import { ParaVoce } from "@/components/ParaVoce";
 import { corDaImagem } from "@/lib/cor-da-imagem";
 import { incluidas } from "@/lib/domain/plataformas";
@@ -19,12 +20,12 @@ const MAX_DESTAQUES = 5;
 
 export default function Inicio() {
   return (
-    <div className="miolo space-y-16 pt-8 sm:pt-12">
+    <div className="miolo space-y-9 pt-3 sm:space-y-16 sm:pt-12">
+      <Atalhos />
+
       <Suspense fallback={<Fichario convite={<Convite />} destaques={[]} />}>
         <Destaques />
       </Suspense>
-
-      <Jogos />
 
       <ParaVoce />
 
@@ -32,7 +33,7 @@ export default function Inicio() {
 
       <Suspense
         fallback={
-          <div className="space-y-16">
+          <div className="space-y-9 sm:space-y-16">
             <FileiraCarregando />
             <FileiraCarregando />
           </div>
@@ -40,19 +41,21 @@ export default function Inicio() {
       >
         <Catalogo conteudo={() => <Fileiras />} />
       </Suspense>
+
+      <ConviteStreamings />
     </div>
   );
 }
 
 const Jogos = () => (
-  <section className="flex flex-col gap-5 rounded-3xl bg-painel p-6 lg:flex-row lg:items-center lg:justify-between">
+  <section className="flex flex-col gap-5 rounded-3xl bg-painel p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
     <div className="max-w-2xl">
-      <h2 className="titulo text-3xl">Prefere ir passando as opções?</h2>
+      <h2 className="titulo text-2xl sm:text-3xl">Prefere ir passando as opções?</h2>
       <p className="mt-2 text-suave">
         Veja uma carta por vez, com sinopse e streaming, e arraste para guardar o que gostar.
       </p>
     </div>
-    <div className="flex shrink-0 flex-wrap gap-3">
+    <div className="flex shrink-0 flex-wrap gap-2.5 sm:gap-3">
       <Link href="/descobrir" className="botao botao-roxo">
         <FaLayerGroup aria-hidden="true" /> Abrir a seleção
       </Link>
@@ -76,21 +79,27 @@ const Convite = () => (
       />
     </svg>
     <div className="relative">
-      <h1 className="titulo max-w-3xl text-5xl sm:text-7xl lg:text-8xl">
+      <h1 className="titulo max-w-3xl text-4xl sm:text-7xl lg:text-8xl">
         O que você quer sentir hoje?
       </h1>
-      <p className="mt-5 max-w-xl text-lg">
+      <p className="mt-3 max-w-xl sm:mt-5 sm:text-lg">
         Escolha um humor e responda mais três perguntas. A gente mostra três opções e em qual
         streaming cada uma está.
       </p>
-      <ul className="mt-8 flex flex-wrap gap-3">
+      <ul className="mt-5 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
         {Object.entries(HUMORES).map(([chave, { nome }]) => (
           <li key={chave}>
             <Link
               href={`/escolher?humor=${chave}`}
               className="botao bg-white text-[#2b0072] hover:bg-verde hover:text-[#04150c]"
             >
-              {nome}
+              {/* "Rir" em vez de "Quero rir": a pergunta já está no título. */}
+              <span>
+                <span className="max-sm:sr-only">Quero </span>
+                <span className="inline-block max-sm:first-letter:uppercase">
+                  {nome.replace("Quero ", "")}
+                </span>
+              </span>
             </Link>
           </li>
         ))}
@@ -115,10 +124,10 @@ function registrar(erro: unknown): Destaque[] {
 async function buscarDestaques(): Promise<Destaque[]> {
   const candidatos = (await emAlta()).filter((t) => t.tipo === "filme" && t.fundo).slice(0, 10);
   const comOnde = await Promise.all(
-    candidatos.map(async ({ tipo, id, nome, ano, fundo, sinopse, nota }) => {
+    candidatos.map(async ({ tipo, id, nome, ano, poster, fundo, sinopse, nota }) => {
       const d = await ondeVer(tipo, id);
       return {
-        titulo: { tipo, id, nome, ano, fundo, sinopse, nota },
+        titulo: { tipo, id, nome, ano, poster, fundo, sinopse, nota },
         onde: d ? incluidas(d).slice(0, 2) : [],
       };
     }),
@@ -148,8 +157,9 @@ async function Fileiras() {
     descobrir("serie", { notaMin: 8, votosMin: 500, soIncluidos: true }),
   ]);
   return (
-    <div className="space-y-16">
+    <div className="space-y-9 sm:space-y-16">
       <Fileira nome="Em alta nesta semana" titulos={alta} />
+      <Jogos />
       <Fileira
         nome="Filmes bons de até 1h40"
         titulos={curtos.itens}

@@ -13,6 +13,7 @@ import {
 import { duracao } from "@/lib/domain/formato";
 import { GENEROS } from "@/lib/domain/generos";
 import type { Plataforma } from "@/lib/domain/types";
+import { Atalhos } from "./Atalhos";
 
 type Opcao = readonly [valor: string | number, nome: string];
 
@@ -35,24 +36,27 @@ export function FormularioBusca({ busca, plataformas }: { busca: Busca; platafor
             onChange={(e) => setTexto(e.target.value)}
             maxLength={100}
             placeholder="Nome do filme ou da série"
-            className="campo min-h-14 border-roxo text-lg"
+            className="campo min-h-12 border-roxo text-lg sm:min-h-14"
           />
         </label>
-        <button type="submit" className="botao botao-roxo min-h-14 px-6">
+        <button type="submit" className="botao botao-roxo min-h-12 px-5 sm:min-h-14 sm:px-6">
           <FaMagnifyingGlass aria-hidden="true" />
           <span className="max-sm:sr-only">Buscar</span>
         </button>
       </div>
 
+      <div className="mt-3">
+        <Atalhos busca={busca} />
+      </div>
       {/* No celular, os filtros ficam recolhidos para os resultados aparecerem logo. */}
       <button
         type="button"
         aria-expanded={aberto}
         aria-controls="filtros"
         onClick={() => setAberto((a) => !a)}
-        className="mt-2 flex min-h-11 items-center gap-2 font-semibold text-lilas hover:underline sm:hidden"
+        className="mt-1 flex min-h-11 items-center gap-2 font-semibold text-lilas hover:underline sm:hidden"
       >
-        {aberto ? "Esconder filtros" : `Mostrar filtros${quantos ? ` (${quantos})` : ""}`}
+        {aberto ? "Esconder filtros" : `Mais filtros${quantos ? ` (${quantos})` : ""}`}
         <FaChevronDown className={`size-3.5 ${aberto ? "rotate-180" : ""}`} aria-hidden="true" />
       </button>
       <div id="filtros" className={aberto ? "" : "max-sm:hidden"}>

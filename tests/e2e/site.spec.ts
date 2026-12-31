@@ -39,7 +39,7 @@ test("busca por nome e por filtros", async ({ page, isMobile }) => {
   await expect(page.getByLabel("Gênero")).toHaveCount(0);
 
   await page.goto("/buscar");
-  if (isMobile) await page.getByRole("button", { name: "Mostrar filtros" }).click();
+  if (isMobile) await page.getByRole("button", { name: "Mais filtros" }).click();
   await page.getByLabel("Streaming").selectOption({ label: "Globoplay" });
   await page.getByLabel("Tipo").selectOption("serie");
   await page.getByRole("button", { name: "Aplicar filtros" }).click();
@@ -57,7 +57,7 @@ test("streamings e lista alimentam a conta de assinaturas", async ({ page }) => 
     await page.getByRole("button", { name: "Quero ver" }).click();
   }
   await page.goto("/filme/1");
-  await expect(page.getByText("Você já assina")).toBeVisible();
+  await expect(page.locator("#onde").getByText("Você já assina")).toBeVisible();
 
   await page.goto("/vale-a-pena");
   await expect(page.getByText("Disney Plus acrescenta 2 títulos da sua lista")).toBeVisible();
@@ -205,6 +205,39 @@ test("no celular, textos e listas longos abrem com um toque", async ({ page, isM
   // Na busca, os resultados vêm antes dos filtros.
   await page.goto("/buscar?tipo=filme");
   await expect(page.getByLabel("Gênero")).toBeHidden();
-  await page.getByRole("button", { name: "Mostrar filtros (1)" }).click();
+  await page.getByRole("button", { name: "Mais filtros (1)" }).click();
   await expect(page.getByLabel("Gênero")).toBeVisible();
+});
+
+test("de qualquer página dá para voltar ao início", async ({ page, isMobile }) => {
+  const menu = page.getByRole("navigation", { name: "Principal" });
+  await page.goto("/buscar?tipo=filme");
+  await page.locator("main a[href='/filme/1']").first().click();
+  await expect(page).toHaveURL(/\/filme\/1$/);
+  if (isMobile) {
+    // A seta volta para a busca do jeito que estava.
+    await page.getByRole("link", { name: "Voltar" }).click();
+    await expect(page).toHaveURL(/\/buscar\?tipo=filme$/);
+    await expect(page.getByRole("link", { name: "Voltar" })).toHaveCount(0);
+  }
+  await menu.getByRole("link", { name: "Início" }).click();
+  await expect(page).toHaveURL(/3100\/$/);
+  await expect(menu.getByRole("link", { name: "Início" })).toHaveAttribute("aria-current", "page");
+});
+
+test("no celular, quem chega por um link volta pela seta", async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  await page.goto("/filme/1");
+  await page.getByRole("link", { name: "Voltar" }).click();
+  await expect(page).toHaveURL(/3100\/$/);
+  await page.goto("/descobrir");
+  await page.getByRole("link", { name: "Voltar" }).click();
+  await expect(page).toHaveURL(/\/escolher$/);
+});
+
+test("no celular, a conta de assinaturas fica em Streamings", async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  await page.goto("/meus-streamings");
+  await page.getByRole("link", { name: "Vale a pena assinar?" }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/vale-a-pena$/);
 });
